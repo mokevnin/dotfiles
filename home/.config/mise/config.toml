@@ -261,21 +261,6 @@ homebrew_metadata = true
 [bootstrap.services.mise-tool-update]
 builtin = "tool-update"
 
-# `mise run clean` once a week, Sunday night: the target dirs, agent worktrees
-# and build caches it drops grow by tens of gigabytes a week, faster than anyone
-# remembers to run it. launchd runs a missed slot on wake. Its PATH is bare, so
-# Homebrew is added; the mise tools come from the task itself.
-[bootstrap.macos.launchd.agents.clean]
-program = "/opt/homebrew/bin/mise"
-args = ["run", "clean"]
-working_directory = "~"
-environment = { PATH = "/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin" }
-start_calendar_interval = { weekday = 0, hour = 4, minute = 0 }
-process_type = "Background"
-nice = 10
-stdout_path = "/tmp/mise-clean.log"
-stderr_path = "/tmp/mise-clean.log"
-
 [bootstrap.user]
 login_shell = "zsh"
 
@@ -396,8 +381,9 @@ run = '''
 {
   find "$HOME/projects" -maxdepth 8 \( -name node_modules -o -name .git -o -name target -o -name vendor \) -prune \
     -o -type d -path '*/.claude/worktrees/*' -prune -print 2>/dev/null
-  # ~/projects/<org>/<repo>, and the clones a metarepo keeps in its repos/.
-  find "$HOME"/*/.worktrees "$HOME"/projects/*/*/.worktrees "$HOME"/projects/*/*/repos/*/.worktrees \
+  # ~/projects/<org>/<repo>, the clones a metarepo keeps in its repos/, and
+  # ~/wt, where sessions put the kit's worktrees next to each other.
+  find "$HOME"/*/.worktrees "$HOME"/projects/*/*/.worktrees "$HOME"/projects/*/*/repos/*/.worktrees "$HOME"/wt \
     -maxdepth 8 -name node_modules -prune \
     -o -name .git -type f -exec grep -l '^gitdir: .*/worktrees/' {} + 2>/dev/null | sed 's|/\.git$||'
 } |
@@ -410,7 +396,7 @@ done || true
 '''
 
 [tasks.clean]
-description = "prune docker, idle agent worktrees, brew, unused mise versions, cargo target dirs and the go, golangci-lint, uv, npm, npx, yarn, pnpm, mise, gradle, nuget and trivy caches"
+description = "prune docker, idle agent worktrees, brew, unused mise versions, cargo target dirs, test browsers and the go, gopls, golangci-lint, easement, uv, npm, npx, yarn, pnpm, mise, gradle, nuget and trivy caches"
 depends = ["clean:docker", "clean:worktrees"]
 run = [
   "brew cleanup --prune=all -s || echo 'brew cleanup failed, continuing'",
@@ -440,6 +426,15 @@ run = [
   # Both caches are keyed by path, so every agent worktree that builds or lints
   # adds its own entries and nothing ever evicts them (9G and 10G here).
   "golangci-lint cache clean || echo 'golangci-lint cache clean failed, continuing'",
+  # gopls and goimports keep their own indexes, which go clean leaves alone
+  # (1.1G and 0.4G here); the next editor session rebuilds them.
+  "rm -rf \"$HOME/Library/Caches/gopls\" \"$HOME/Library/Caches/goimports\"",
+  # easement's SCIP indexes, one per repo and revision, never evicted (3.7G).
+  "rm -rf \"$HOME/Library/Caches/easement\"",
+  # Every browser build a puppeteer or playwright version ever pulled stays
+  # (four chromes side by side, 3G together). A project that needs one gets it
+  # back with `pnpm exec playwright install` or `pnpm exec puppeteer browsers install`.
+  "rm -rf \"$HOME/.cache/puppeteer\" \"$HOME/Library/Caches/ms-playwright\"",
   "uv cache clean || echo 'uv cache clean failed, continuing'",
   "npm cache clean --force || echo 'npm cache clean failed, continuing'",
   # npm cache clean leaves npx installs alone: every `npx -y pkg` keeps its own

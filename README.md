@@ -122,7 +122,7 @@ mise bootstrap status        # state of every declarative part
 mise bootstrap --only tools  # apply just one part
 mise upgrade                 # update the [tools] half only
 mise run upgrade             # update everything: the tools and the brew side
-mise run clean               # drop caches, cargo targets and idle agent worktrees (also weekly via launchd)
+mise run clean               # drop caches, cargo targets and idle agent worktrees
 mise run lint                # repo linters from .mise.toml (run it inside this repo)
 mise run setup               # git hooks from hk.pkl: pre-push runs the same lint
 mise tasks log lint          # saved output of the last lint run
