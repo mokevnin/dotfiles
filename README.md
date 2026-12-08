@@ -88,12 +88,12 @@ after it had already started.
 The repo describes the machine, but not the accounts. These will not show up on
 their own:
 
-- ssh keys and `~/.ssh/config` — the keys live in the 1Password agent
-  (`IdentityAgent`). GitHub and gitlab.hexlet.io are the exception: a copy of
-  the key sits in `~/.ssh/id_home` (pulled with `op read`, see the hint of
-  `mise doctor`), used by a `Host github.com gitlab.hexlet.io` block with
-  `IdentityAgent none` and by `.gitconfig` to sign commits. That way push and
-  signing keep working while 1Password is locked
+- the ssh key copy — the keys live in the 1Password agent, which `Host *`
+  in `[bootstrap.ssh]` points at. GitHub and gitlab.hexlet.io are the
+  exception: their `Host` entry uses `~/.ssh/id_home`, a copy of the key pulled
+  with `op read` (see the hint of `mise doctor`), and `.gitconfig` signs commits
+  with it. That way push and signing keep working while 1Password is locked.
+  The `Host` entries are declared; the key file is the hand-made part
 - logins: `gh auth login`, `glab auth login`, claude, codex
 - tokens: `~/.npmrc` (npmjs + npm.pkg.github.com), plus
   `CODEX_GITHUB_PERSONAL_ACCESS_TOKEN` and `YANDEX_TRACKER_MCP_TOKEN` in
@@ -107,7 +107,7 @@ their own:
 To check that everything lined up: `mise bootstrap status` — every line there
 should read `installed`/`applied`. That covers the declarative parts only; the
 hand-made half of this list is checked by `mise doctor project`, which probes
-the logins, the 1Password ssh agent and the npm tokens and prints a hint for
+the logins, the ssh key copy and the npm tokens and prints a hint for
 whatever is still missing.
 
 ## Commands
@@ -207,10 +207,12 @@ directories on `fpath` before `compinit`: the one misecompsync writes and
 | `[bootstrap.repos]` | The oh-my-zsh clone, for its plugin files |
 | `[dotfiles]` | Symlinks (`~/.config/nvim`, `~/.config/mise/config.toml`, `~/.gitconfig`, `~/.config/starship.toml`, `~/.config/zsh/rc.zsh`) and the single `source` line in `.zshrc` |
 | `[bootstrap.user]` | Login shell |
+| `[bootstrap.ssh]` | The `Host` entries of `~/.ssh/config`, in a region mise marks off at the end of the file |
 | `[bootstrap.hooks.pre-packages]` | Installs Homebrew on macOS before the `brew:` packages |
 | `[doctor.checks.*]` | Probes for the accounts the repo cannot install — run by `mise doctor project` |
 | `[tasks.upgrade]` | Updates both halves of the machine — `mise upgrade` for `[tools]`, `brew upgrade` for everything Homebrew owns |
-| `[tasks.lint]` in `.mise.toml` | `actionlint`, the neovim lint, `taplo`, `typos`, `agnix` and `betterleaks` — the same task locally and in CI. Project-level on purpose: a task in this file would be global |
+| `[tasks.lint]` in `.mise.toml` | `actionlint`, the neovim lint, `taplo`, `typos` and `betterleaks`, run in parallel — the same task locally and in CI. Project-level on purpose: a task in this file would be global |
+| `[skills]` in `.mise.toml` | The agent skills from mattpocock/skills: fetched by `mise install`, linked into `.agents/skills` and `.claude/skills`, untracked |
 | `[tasks.lint]` in `home/.config/nvim/mise.toml` | `stylua --check` over the lua config |
 
 `~/.config/mise` is a symlink to `home/.config/mise` (`--config-dir` above), so the tools are

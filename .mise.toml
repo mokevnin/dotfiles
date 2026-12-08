@@ -3,28 +3,30 @@
 # Described once so the same thing runs locally and in CI, where the job just
 # calls `mise run lint`.
 [tasks.lint]
-description = "jactionlint, nvim lint, taplo, typos, agnix, betterleaks"
+description = "jactionlint, nvim lint, taplo, typos, betterleaks"
+# One parallel step: the checks share nothing, and the pre-push hook waits on
+# the slowest of them instead of on their sum. Output is labeled [lint#N] in
+# the order below; the first failure stops the others.
 run = [
-  "jactionlint",
-  "mise -C home/.config/nvim run lint",
-  # lint, not fmt: taplo's formatter wants the trailing comments in this file on
-  # its own column, and turning alignment off collapses them to a single space.
-  # Neither is the layout here, and the check is for broken toml anyway — this
-  # file is the machine, a syntax error in it is not a thing to push.
-  "taplo lint home/.config/mise/config.toml",
-  # taplo only knows toml, not mise: a misspelled key such as `experimantal`
-  # parses fine and is silently ignored. explain flags it but exits 0 either
-  # way, so the check is on its output.
-  "! mise config explain --file home/.config/mise/config.toml | grep 'not a key mise reads'",
-  "typos",
-  # the skills in .agents/skills and their .claude/skills links; .agnix.toml
-  # holds the target and the one vendored exception. Warnings do not fail it.
-  "agnix .",
-  # `git`, not `dir`: a secret that reached a commit and was removed afterwards
-  # is still public, and this repo is. Needs fetch-depth: 0 in the workflow.
-  # -c because the repo config is not auto-loaded; --redact keeps a real find
-  # out of the public CI log.
-  "betterleaks git . -c .betterleaks.toml --redact --no-banner",
+  { parallel = [
+    "jactionlint",
+    "mise -C home/.config/nvim run lint",
+    # lint, not fmt: taplo's formatter wants the trailing comments in this file on
+    # its own column, and turning alignment off collapses them to a single space.
+    # Neither is the layout here, and the check is for broken toml anyway — this
+    # file is the machine, a syntax error in it is not a thing to push.
+    "taplo lint home/.config/mise/config.toml",
+    # taplo only knows toml, not mise: a misspelled key such as `experimantal`
+    # parses fine and is silently ignored. explain flags it but exits 0 either
+    # way, so the check is on its output.
+    "! mise config explain --file home/.config/mise/config.toml | grep 'not a key mise reads'",
+    "typos",
+    # `git`, not `dir`: a secret that reached a commit and was removed afterwards
+    # is still public, and this repo is. Needs fetch-depth: 0 in the workflow.
+    # -c because the repo config is not auto-loaded; --redact keeps a real find
+    # out of the public CI log.
+    "betterleaks git . -c .betterleaks.toml --redact --no-banner",
+  ] },
 ]
 
 [tasks.setup]
@@ -63,3 +65,44 @@ echo "min_version $base, installed $(mise --version | cut -d' ' -f1)"
       sed -E 's/ \[#[0-9]+\]\([^)]*\)//g; s/ \(@[^)]*\)//g' | cat -s
   done
 '''
+
+# The agent skills of this repo, from mattpocock/skills. mise fetches them on
+# `mise install` and links them into both directories below, where Codex and
+# Claude Code look; the links and .mise-skills.json go to .git/info/exclude,
+# so nothing of theirs is tracked. They follow the default branch under the
+# global minimum_release_age, the same "latest, a day late" as the tools, and
+# `mise run upgrade` moves them. No lockfile: `mise lock` here would also lock
+# every tool of the global config, which mise.toml points at.
+[settings.skills]
+dirs = [".agents/skills", ".claude/skills"]
+auto_sync = true                  # relink after install and upgrade
+prune = true                      # drop the link of a skill removed below
+
+[skills]
+ask-matt = { source = "github:mattpocock/skills", path = "skills/engineering/ask-matt" }
+code-review = { source = "github:mattpocock/skills", path = "skills/engineering/code-review" }
+codebase-design = { source = "github:mattpocock/skills", path = "skills/engineering/codebase-design" }
+diagnosing-bugs = { source = "github:mattpocock/skills", path = "skills/engineering/diagnosing-bugs" }
+domain-modeling = { source = "github:mattpocock/skills", path = "skills/engineering/domain-modeling" }
+grill-me = { source = "github:mattpocock/skills", path = "skills/productivity/grill-me" }
+grill-with-docs = { source = "github:mattpocock/skills", path = "skills/engineering/grill-with-docs" }
+grilling = { source = "github:mattpocock/skills", path = "skills/productivity/grilling" }
+handoff = { source = "github:mattpocock/skills", path = "skills/productivity/handoff" }
+implement = { source = "github:mattpocock/skills", path = "skills/engineering/implement" }
+implement-spec = { source = "github:mattpocock/skills", path = "skills/engineering/implement-spec" }
+improve-codebase-architecture = { source = "github:mattpocock/skills", path = "skills/engineering/improve-codebase-architecture" }
+pr = { source = "github:mattpocock/skills", path = "skills/engineering/pr" }
+prototype = { source = "github:mattpocock/skills", path = "skills/engineering/prototype" }
+research = { source = "github:mattpocock/skills", path = "skills/engineering/research" }
+retro = { source = "github:mattpocock/skills", path = "skills/engineering/retro" }
+setup-matt-pocock-skills = { source = "github:mattpocock/skills", path = "skills/engineering/setup-matt-pocock-skills" }
+tdd = { source = "github:mattpocock/skills", path = "skills/engineering/tdd" }
+teach = { source = "github:mattpocock/skills", path = "skills/productivity/teach" }
+to-questionnaire = { source = "github:mattpocock/skills", path = "skills/productivity/to-questionnaire" }
+to-spec = { source = "github:mattpocock/skills", path = "skills/engineering/to-spec" }
+to-tickets = { source = "github:mattpocock/skills", path = "skills/engineering/to-tickets" }
+triage = { source = "github:mattpocock/skills", path = "skills/engineering/triage" }
+wait-what = { source = "github:mattpocock/skills", path = "skills/productivity/wait-what" }
+wayfinder = { source = "github:mattpocock/skills", path = "skills/engineering/wayfinder" }
+wizard = { source = "github:mattpocock/skills", path = "skills/engineering/wizard" }
+writing-for-agents = { source = "github:mattpocock/skills", path = "skills/productivity/writing-for-agents" }

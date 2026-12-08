@@ -34,8 +34,8 @@ jobs:
       # installs mise, installs the linters only, and caches — all the action's own work
       - uses: jdx/mise-action@b44d12e7d0d8ee7461bb893e1b1993500433185b # v5.2.7
         with:
-          version: 2026.11.4
-          install_args: jactionlint stylua taplo typos betterleaks github:agent-sh/agnix
+          version: 2026.12.5
+          install_args: jactionlint stylua taplo typos betterleaks
 
       # [dotfiles] points at ~/dotfiles/home, the clone's place on a real machine,
       # while the runner checks out into its workspace — link it to where mise looks
