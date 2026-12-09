@@ -164,6 +164,8 @@ zoxide = "latest"               # smart cd
 # different flag per tool — and this carries the table of those flags so that
 # this repo does not have to. See "The shell" in the README.
 "github:alltuner/mise-completions-sync" = "latest"
+# Google publishes the current Workspace CLI at a fixed URL for Apple silicon.
+"http:gwscli" = { version = "stable", url = "https://dl.google.com/workspace-cli/macos_silicon/gwscli", bin = "gwscli" }
 # The yandex-cloud-cli cask works, but it only wraps the vendor install.sh: the
 # plain binary cannot be a `binary` artifact, because it is ad-hoc signed and a
 # quarantined copy is killed by Gatekeeper, and its `uninstall delete:` asks for
