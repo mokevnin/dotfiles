@@ -155,7 +155,9 @@ typos = "latest"                # spelling, the repo is english-only
 # only when it resolves as a tool of its own — an undeclared uv is a shim with
 # no version, and `expose` in the ansible registry entry refuses to go on.
 uv = "latest"
-watchexec = "latest"            # runs a command on file changes
+# Pinned: the v2.9.0 release shipped without binaries (its CLI Release run was
+# cancelled). Go back to "latest" once a release has assets again.
+watchexec = "2.8.0"             # runs a command on file changes
 xh = "latest"                   # replaces httpie
 yq = "latest"
 zoxide = "latest"               # smart cd
