@@ -252,6 +252,9 @@ homebrew_metadata = true
 "~/.oh-my-zsh" = { url = "https://github.com/ohmyzsh/ohmyzsh.git", ref = "master", depth = 1 }
 
 [dotfiles]
+"~/.local/bin/claude-kirill" = "~/dotfiles/home/.local/bin/claude-kirill"
+"~/.local/bin/claude-kirill-mokevnin" = "~/dotfiles/home/.local/bin/claude-kirill-mokevnin"
+"~/.local/bin/codex-kirill" = "~/dotfiles/home/.local/bin/codex-kirill"
 "~/.config/nvim" = "~/dotfiles/home/.config/nvim"
 "~/.gitconfig" = "~/dotfiles/home/.gitconfig"
 "~/.config/git/allowed_signers" = "~/dotfiles/home/.config/git/allowed_signers"

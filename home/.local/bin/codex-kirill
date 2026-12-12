@@ -1,0 +1,4 @@
+#!/bin/sh
+export CODEX_HOME="$HOME/.codex-kirill"
+mkdir -p -m 700 "$CODEX_HOME" || exit 1
+exec codex "$@"
