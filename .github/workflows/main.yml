@@ -34,7 +34,7 @@ jobs:
       # installs mise, installs the linters only, and caches — all the action's own work
       - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
         with:
-          version: 2026.12.5
+          version: 2026.12.8
           install_args: jactionlint stylua taplo typos betterleaks
 
       # [dotfiles] points at ~/dotfiles/home, the clone's place on a real machine,

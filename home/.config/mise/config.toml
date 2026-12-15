@@ -8,7 +8,7 @@
 # (over https — there are no ssh keys on a new machine yet; run bootstrap from ~/dotfiles)
 # Already cloned:  mise bootstrap --yes
 
-min_version = "2026.12.5"
+min_version = "2026.12.8"
 
 [settings]
 idiomatic_version_file_enable_tools = []

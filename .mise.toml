@@ -79,30 +79,8 @@ auto_sync = true                  # relink after install and upgrade
 prune = true                      # drop the link of a skill removed below
 
 [skills]
-ask-matt = { source = "github:mattpocock/skills", path = "skills/engineering/ask-matt" }
-code-review = { source = "github:mattpocock/skills", path = "skills/engineering/code-review" }
-codebase-design = { source = "github:mattpocock/skills", path = "skills/engineering/codebase-design" }
-diagnosing-bugs = { source = "github:mattpocock/skills", path = "skills/engineering/diagnosing-bugs" }
-domain-modeling = { source = "github:mattpocock/skills", path = "skills/engineering/domain-modeling" }
-grill-me = { source = "github:mattpocock/skills", path = "skills/productivity/grill-me" }
-grill-with-docs = { source = "github:mattpocock/skills", path = "skills/engineering/grill-with-docs" }
-grilling = { source = "github:mattpocock/skills", path = "skills/productivity/grilling" }
-handoff = { source = "github:mattpocock/skills", path = "skills/productivity/handoff" }
-implement = { source = "github:mattpocock/skills", path = "skills/engineering/implement" }
-implement-spec = { source = "github:mattpocock/skills", path = "skills/engineering/implement-spec" }
-improve-codebase-architecture = { source = "github:mattpocock/skills", path = "skills/engineering/improve-codebase-architecture" }
-pr = { source = "github:mattpocock/skills", path = "skills/engineering/pr" }
-prototype = { source = "github:mattpocock/skills", path = "skills/engineering/prototype" }
-research = { source = "github:mattpocock/skills", path = "skills/engineering/research" }
-retro = { source = "github:mattpocock/skills", path = "skills/engineering/retro" }
-setup-matt-pocock-skills = { source = "github:mattpocock/skills", path = "skills/engineering/setup-matt-pocock-skills" }
-tdd = { source = "github:mattpocock/skills", path = "skills/engineering/tdd" }
-teach = { source = "github:mattpocock/skills", path = "skills/productivity/teach" }
-to-questionnaire = { source = "github:mattpocock/skills", path = "skills/productivity/to-questionnaire" }
-to-spec = { source = "github:mattpocock/skills", path = "skills/engineering/to-spec" }
-to-tickets = { source = "github:mattpocock/skills", path = "skills/engineering/to-tickets" }
-triage = { source = "github:mattpocock/skills", path = "skills/engineering/triage" }
-wait-what = { source = "github:mattpocock/skills", path = "skills/productivity/wait-what" }
-wayfinder = { source = "github:mattpocock/skills", path = "skills/engineering/wayfinder" }
-wizard = { source = "github:mattpocock/skills", path = "skills/engineering/wizard" }
-writing-for-agents = { source = "github:mattpocock/skills", path = "skills/productivity/writing-for-agents" }
+# One entry per upstream directory: every child with a SKILL.md is linked under
+# its own name, so new skills arrive with `mise run upgrade` and removed ones go.
+# To pin or patch one, declare it on its own: that entry wins.
+matt-engineering = { source = "github:mattpocock/skills", path = "skills/engineering/*" }
+matt-productivity = { source = "github:mattpocock/skills", path = "skills/productivity/*" }
