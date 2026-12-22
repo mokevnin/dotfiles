@@ -58,6 +58,19 @@ experimental = true
 [settings.ruby]
 compile = false
 
+# The skills the global tools ship (hk, pitchfork) and mise's own, which carries
+# the docs of the running version. The claude-kirill* wrappers move
+# CLAUDE_CONFIG_DIR, so each account reads its own skills directory and never
+# looks into ~/.claude. `mise run upgrade` moves the links to the new versions;
+# auto_sync stays off here, it would write links into every project as well.
+[settings.skills]
+global_dirs = [
+  "~/.agents/skills",
+  "~/.claude/skills",
+  "~/.claude-kirill/skills",
+  "~/.claude-kirill-mokevnin/skills",
+]
+
 [tools]
 # languages / runtimes
 go = "latest"
@@ -346,6 +359,9 @@ run = [
   # The agent skills of the dotfiles repo, declared in its .mise.toml; a
   # project's [skills] is not part of --global.
   "mise -C ~/dotfiles skills upgrade",
+  # The links in skills.global_dirs name a tool version, so they follow upgrades
+  # only when synced. -C ~ keeps a project's skills out of it.
+  "mise -C ~ skills sync --global --prune || echo 'skills sync failed, continuing'",
   # Known advisories (OSV.dev) in the versions now installed. Tools on "latest"
   # just got whatever fix exists, so what this mostly catches is the pinned ones
   # — node and the python kept for uv (java and ruby have no advisory source in

@@ -1,3 +1,5 @@
 #!/bin/sh
 export CLAUDE_CONFIG_DIR="$HOME/.claude-kirill"
+# An agent may run commands in a PTY, where mise would wait for an answer.
+export MISE_PROMPT=0
 exec claude "$@"

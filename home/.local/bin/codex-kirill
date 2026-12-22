@@ -1,4 +1,6 @@
 #!/bin/sh
 export CODEX_HOME="$HOME/.codex-kirill"
 mkdir -p -m 700 "$CODEX_HOME" || exit 1
+# An agent may run commands in a PTY, where mise would wait for an answer.
+export MISE_PROMPT=0
 exec codex "$@"

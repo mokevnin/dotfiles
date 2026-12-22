@@ -212,6 +212,7 @@ directories on `fpath` before `compinit`: the one misecompsync writes and
 | `[doctor.checks.*]` | Probes for the accounts the repo cannot install — run by `mise doctor project` |
 | `[tasks.upgrade]` | Updates both halves of the machine — `mise upgrade` for `[tools]`, `brew upgrade` for everything Homebrew owns |
 | `[tasks.lint]` in `.mise.toml` | `arbitre`, the neovim lint, `taplo`, `typos` and `betterleaks`, run in parallel — the same task locally and in CI. Project-level on purpose: a task in this file would be global |
+| `[settings.skills]` | Where the skills of the global tools and mise's own are linked: `~/.agents`, `~/.claude` and the config directory of each `claude-kirill*` account. `mise run upgrade` keeps the links current |
 | `[skills]` in `.mise.toml` | The agent skills from mattpocock/skills: fetched by `mise install`, linked into `.agents/skills` and `.claude/skills`, untracked |
 | `[tasks.lint]` in `home/.config/nvim/mise.toml` | `stylua --check` over the lua config |
 
