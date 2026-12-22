@@ -1,0 +1,12 @@
+#!/bin/sh
+# sudo's askpass helper: a macOS password dialog for runs without a terminal.
+# Set as SUDO_ASKPASS by the upgrade task in config.toml. sudo passes its prompt
+# as $1 and reads the password from stdout; Cancel or two minutes without an
+# answer exits non-zero, and sudo gives up instead of hanging.
+exec /usr/bin/osascript - "${1:-Password:}" <<'EOF'
+on run argv
+	set answer to display dialog "mise run upgrade: sudo needs your password." & return & (item 1 of argv) with title "sudo" default answer "" with hidden answer with icon caution giving up after 120
+	if gave up of answer then error "no answer" number -128
+	return text returned of answer
+end run
+EOF

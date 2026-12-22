@@ -380,7 +380,13 @@ run = [
   # `brew upgrade` already covers those, so there is no separate --cask step and
   # no --greedy — the latter only adds casks pinned to :latest, at the price of
   # re-downloading apps that update themselves.
-  "brew upgrade -y",
+  # pkg casks call sudo, which reads the password from the terminal. Started by
+  # an agent the task has none, and sudo failed the whole step; then, and only
+  # then, the password is asked for in a dialog.
+  '''
+  (: </dev/tty) 2>/dev/null || export SUDO_ASKPASS="$HOME/.config/mise/sudo-askpass"
+  brew upgrade -y
+  ''',
   # With aqua.baked_registry = false, mise compiles the fetched registry into a
   # cache that a newer mise may fail to decode even when the format directory
   # (v9) stays the same — after brew moved mise to 2026.9.16 every aqua tool
