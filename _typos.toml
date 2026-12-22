@@ -2,3 +2,7 @@
 # — noice.nvim alone trips the dictionary.
 [files]
 extend-exclude = ["nvim/lazy-lock.json"]
+
+# arbitre, the GitHub Actions linter, is spelled the French way.
+[default.extend-words]
+arbitre = "arbitre"

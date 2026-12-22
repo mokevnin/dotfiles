@@ -8,7 +8,7 @@
 # (over https — there are no ssh keys on a new machine yet; run bootstrap from ~/dotfiles)
 # Already cloned:  mise bootstrap --yes
 
-min_version = "2026.12.8"
+min_version = "2026.12.15"
 
 [settings]
 idiomatic_version_file_enable_tools = []
@@ -71,7 +71,7 @@ ruby = "latest"
 pnpm = "latest"
 
 # cli
-jactionlint = "latest"
+arbitre = "latest"
 air = "latest"
 ansible = "latest"
 # pipx: and pypi: are the same backend and both install through uv; the old
@@ -84,8 +84,8 @@ ansible = "latest"
 ast-grep = "latest"
 bat = "latest"
 # secret scan, this repo is public. The successor to gitleaks by its original
-# author; same TOML rules and gitleaks:allow comments. latest stays on v1 until
-# v2 leaves release candidate.
+# author; gitleaks:allow comments still work, the config format is its own
+# since v2 (.betterleaks.toml in the dotfiles repo).
 betterleaks = "latest"
 bottom = "latest"              # btm, replaces htop
 # auto_update lets mise refresh these in the background (checked every 24h by

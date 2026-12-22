@@ -34,8 +34,8 @@ jobs:
       # installs mise, installs the linters only, and caches — all the action's own work
       - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
         with:
-          version: 2026.12.8
-          install_args: jactionlint stylua taplo typos betterleaks
+          version: 2026.12.15
+          install_args: arbitre stylua taplo typos betterleaks
 
       # [dotfiles] points at ~/dotfiles/home, the clone's place on a real machine,
       # while the runner checks out into its workspace — link it to where mise looks
@@ -50,7 +50,7 @@ jobs:
 
       # what gets linted is described by a task in mise.toml so that the same thing
       # runs locally and here. Task tool auto-install is off: mise-action has
-      # already installed jactionlint and stylua, otherwise the task would pull in
+      # already installed arbitre and stylua, otherwise the task would pull in
       # every tool from [tools]
       - name: Lint
         run: mise run lint

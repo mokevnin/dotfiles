@@ -3,13 +3,13 @@
 # Described once so the same thing runs locally and in CI, where the job just
 # calls `mise run lint`.
 [tasks.lint]
-description = "jactionlint, nvim lint, taplo, typos, betterleaks"
+description = "arbitre, nvim lint, taplo, typos, betterleaks"
 # One parallel step: the checks share nothing, and the pre-push hook waits on
 # the slowest of them instead of on their sum. Output is labeled [lint#N] in
 # the order below; the first failure stops the others.
 run = [
   { parallel = [
-    "jactionlint",
+    "arbitre",
     "mise -C home/.config/nvim run lint",
     # lint, not fmt: taplo's formatter wants the trailing comments in this file on
     # its own column, and turning alignment off collapses them to a single space.
