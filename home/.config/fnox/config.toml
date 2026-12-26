@@ -1,0 +1,22 @@
+# Admin access lives here, behind Touch ID: fnox exec -P admin -- gh ...
+# Everyday logins (gh, git) hold narrow tokens and do not go through fnox.
+# This file is public: it names Keychain items, the values stay in the Keychain.
+
+[providers.touchid]
+type = "keychain"
+service = "fnox-admin"
+touch_id = true
+
+# For what is not a secret but does not belong in a public repo either. Read
+# without Touch ID, so a command that needs both still asks once.
+[providers.keychain]
+type = "keychain"
+service = "fnox-admin-ids"
+
+# if_missing: after a refused Touch ID the command must not run without the token.
+[profiles.admin.secrets]
+GH_TOKEN = { provider = "touchid", value = "github-admin", env = "exec", if_missing = "error" }
+
+[profiles.aws-admin.secrets]
+AWS_SECRET_ACCESS_KEY = { provider = "touchid", value = "aws-owner", env = "exec", if_missing = "error" }
+AWS_ACCESS_KEY_ID = { provider = "keychain", value = "aws-owner-id", env = "exec", if_missing = "error" }
