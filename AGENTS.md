@@ -1,0 +1,10 @@
+# Working in this repository
+
+The rules for agents live in this file, not in an agent's memory: when the user states a lasting one, add it here.
+
+- **Ship straight to `main`**: commit and push, no branch and no pull request. The `pull_request` trigger in `.github/workflows/main.yml` stays, it serves outside contributors and dependabot.
+- **One check that proves the change works, then stop.** After a successful push the work is done, CI and git state included.
+- **English in the repository**: commits, README, comments. The repository is public. Talk to the user in their language.
+- **Show outgoing text verbatim**: when a pull request, an issue or a comment needs the user's approval, show the English text itself, not a summary of it.
+- **Describe the user's tools in general words** in instructions and README, and point to the config that has the specifics. A name belongs where the config does not work without it.
+- **Neovim stays free of AI plugins**, the LazyVim `ai.*` extras included: they slow the editor down, and agents run in the terminal.
