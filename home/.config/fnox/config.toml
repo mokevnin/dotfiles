@@ -1,5 +1,4 @@
 # Admin access lives here, behind Touch ID: fnox exec -P admin -- gh ...
-# Everyday logins hold narrow tokens and do not ask for anything.
 # This file is public: it names Keychain items, the values stay in the Keychain.
 
 [providers.touchid]
@@ -21,20 +20,17 @@ GH_TOKEN = { provider = "touchid", value = "github-admin", env = "exec", if_miss
 AWS_SECRET_ACCESS_KEY = { provider = "touchid", value = "aws-owner", env = "exec", if_missing = "error" }
 AWS_ACCESS_KEY_ID = { provider = "keychain", value = "aws-owner-id", env = "exec", if_missing = "error" }
 
-# gitlab.hexlet.io runs in Admin Mode: only a token with the admin_mode scope is
-# an administrator there, the everyday login of glab is a plain user.
+# The token needs the admin_mode scope.
 [profiles.gitlab-admin.secrets]
 GITLAB_TOKEN = { provider = "touchid", value = "gitlab-admin", env = "exec", if_missing = "error" }
 
-# The authorized key of the service account mac-admin, an administrator of the
-# Hexlet cloud. yc takes a key only from a file, so run `yc-admin ...` in place of
-# `yc ...`: it calls fnox itself.
+# yc takes a key only from a file, so run `yc-admin ...` in place of `yc ...`: it
+# calls fnox itself.
 [profiles.yandex-admin.secrets]
 YC_ADMIN_KEY_FILE = { provider = "touchid", value = "yandex-admin", env = "exec", as_file = true, if_missing = "error" }
 
 # Publishing to npmjs: fnox exec -P npm -- npm publish. The value is a whole
-# .npmrc with the one line of the token, npm reads it in place of ~/.npmrc. npm
-# lets a token that can publish live for 90 days at most.
+# .npmrc with the one line of the token, npm reads it in place of ~/.npmrc.
 [profiles.npm.secrets]
 NPM_CONFIG_USERCONFIG = { provider = "touchid", value = "npm-publish", env = "exec", as_file = true, if_missing = "error" }
 

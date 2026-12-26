@@ -239,7 +239,7 @@ homebrew_metadata = true
 "brew:git-lfs" = "latest"                 # the lfs filter is set up in .gitconfig
 "brew-cask:ghostty" = "latest"
 "brew-cask:orbstack" = "latest"           # the docker daemon; docker-cli is useless without one
-"brew-cask:1password" = "latest"          # passwords; ssh and signing do not use it
+"brew-cask:1password" = "latest"          # passwords
 "brew-cask:google-chrome" = "latest"
 "brew-cask:visual-studio-code" = "latest"
 "brew-cask:slack" = "latest"
@@ -560,7 +560,7 @@ hint = "Run `fnox exec -P gitlab-admin -- ~/dotfiles/home/.config/fnox/glab-ever
 timeout = "10s"
 
 [doctor.checks.commit-signing]
-description = "the ssh key of the Secure Enclave is in place and signs without a prompt"
+description = "the ssh key of the Secure Enclave is in place and signs"
 run = 'echo probe | ~/.local/bin/git-ssh-sign -q -Y sign -n doctor -f "$HOME/.ssh/id_enclave" >/dev/null 2>&1'
 hint = "Make a key for this machine, see \"The ssh key\" in README.md of ~/dotfiles."
 
@@ -578,7 +578,7 @@ hint = "Run mise bootstrap --only dotfiles from ~/dotfiles and check ~/.config/g
 [doctor.checks.shell-secrets]
 description = "~/.config/zsh/local.zsh holds the exports that cannot be tracked"
 run = '[ -f "$HOME/.config/zsh/local.zsh" ]'
-hint = "Put YANDEX_TRACKER_MCP_TOKEN there, out of 1Password."
+hint = "Put the exports with tokens there, out of the password manager."
 
 [doctor.checks.npm-token]
 description = "npm.pkg.github.com accepts the token in ~/.npmrc"

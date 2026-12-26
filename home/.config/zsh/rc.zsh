@@ -80,5 +80,5 @@ eval "$(zoxide init zsh --cmd cd)"
 eval "$(starship init zsh)"
 
 # Machine-local and untracked — tokens and anything else that must not reach a
-# public repo. See "What is still manual" in the README.
+# public repo. See "What is left to do by hand" in the README.
 [ -f "$HOME/.config/zsh/local.zsh" ] && source "$HOME/.config/zsh/local.zsh"

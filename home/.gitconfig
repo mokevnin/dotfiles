@@ -6,8 +6,8 @@
 [init]
 	defaultBranch = main
 
-# commits are signed with the key of the Secure Enclave, which asks for nothing;
-# id_enclave is only a reference to it
+# commits are signed with the key of the Secure Enclave, id_enclave is only a
+# reference to it
 [commit]
 	gpgsign = true
 [gpg]
@@ -23,8 +23,7 @@
 	process = git-lfs filter-process
 	required = true
 
-# GitHub over https only, whatever the remote says: a token per owner reaches the
-# repositories it was given, an SSH key would reach all of them
+# GitHub over https only, whatever the remote says: the token depends on the owner
 [url "https://github.com/"]
 	insteadOf = git@github.com:
 	insteadOf = ssh://git@github.com/

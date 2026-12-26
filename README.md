@@ -2,7 +2,7 @@
 
 The whole machine is described declaratively in a single file — [`mise.toml`](mise.toml), a symlink to [`home/.config/mise/config.toml`](home/.config/mise/config.toml). Everything that lands in `$HOME` lives under `home/` at the path it has there; the repo root holds only what belongs to the repo itself.
 macOS only.
-Requires mise 2026.11.4 or newer; CI uses 2026.11.4 explicitly.
+The oldest mise that works is `min_version` in that file.
 It is applied by [`mise bootstrap`](https://mise.jdx.dev/bootstrap.html): system
 packages, git repos, dotfile symlinks, login shell and tools.
 
@@ -26,8 +26,8 @@ xcode-select --install
 versions, where anonymous access gets 60 requests per hour — not enough for a
 toolset this size. Normally the token comes from `gh`
 (`github.credential_command` in `[settings]`), but on a fresh machine `gh` is not
-authenticated yet, so for the first run the PAT has to be pulled out of 1Password
-by hand (from a phone or the web). Without a token bootstrap does not fail, but it drowns in `429`s and
+authenticated yet, so for the first run the token has to be pulled out of the password
+manager by hand (from a phone or the web). Without a token bootstrap does not fail, but it drowns in `429`s and
 retries.
 
 ### 3. Clone over https
@@ -63,7 +63,7 @@ What happens, in order:
 | `[bootstrap.packages]` | brew formulae and casks, GUI apps included. `pkg` casks (`zoom`, `nordvpn`, `session-manager-plugin`) go through `installer(8)` and **ask for a password** |
 | `[bootstrap.directories]` | creates `~/Downloads/Screenshots`, the folder the screenshot preference below points at. macOS does not create it, and a screenshot taken into a missing folder goes nowhere |
 | `[bootstrap.repos]` | clones oh-my-zsh — only its plugin files are used |
-| `[dotfiles]` | symlinks `~/.config/nvim`, `~/.config/mise/config.toml`, `~/.gitconfig`, `~/.config/starship.toml`, `~/.claude/CLAUDE.md` (also as the `AGENTS.md` of Codex), `~/.config/fnox/config.toml`, `~/.config/zsh/rc.zsh`, and writes the one line of `.zshrc` that sources the last of them |
+| `[dotfiles]` | symlinks the files under `home/` to their places in `$HOME`, and writes the one line of `.zshrc` that sources `rc.zsh` |
 | `[bootstrap.user]` | login shell set to `/bin/zsh`. macOS has shipped zsh as the default since Catalina, so on a stock mac this is already true and nothing happens — the line is here to state it, not to change it |
 | `[bootstrap.macos]` | the preferences that were changed on this machine by hand: Dock on the left and hidden, tap to click, every text substitution off, screenshots into `~/Downloads/Screenshots`. Only these — anything still at the macOS default is deliberately not declared. Neither Dock nor Finder is restarted, so `killall Dock` afterwards |
 | `mise install` | the whole toolset, `yc` included. The longest part |
@@ -96,22 +96,20 @@ their own:
   the owner of the repository; an owner without one, and a repository its token
   was not given, are reached with `fnox exec -P admin -- git ...` and Touch ID
 - the login `gh` falls back to outside a repository:
-  `fnox get MOKEVNIN -P github | gh auth login --with-token`. A login through the
-  browser, of `gh` or of another tool that asks for the `repo` scope, brings a
-  token for every repository and bypasses all of the above
+  `fnox get MOKEVNIN -P github | gh auth login --with-token`. Not through the
+  browser: that token is broader than needed
 - the login of `glab`, after the `gitlab-admin` token below is in place:
   `fnox exec -P gitlab-admin -- ~/dotfiles/home/.config/fnox/glab-everyday.sh`
 - logins: claude, codex
 - tokens: `//npm.pkg.github.com/:_authToken=` in `~/.npmrc`, a classic GitHub token
   with `read:packages` alone, since GitHub Packages takes no fine-grained ones.
-  Publishing to npmjs has the `npm` profile of fnox. Plus `YANDEX_TRACKER_MCP_TOKEN` in
+  Publishing to npmjs has the `npm` profile of fnox. The rest goes to
   `~/.config/zsh/local.zsh` — the one shell file that is deliberately untracked,
   sourced last by `rc.zsh`. This repo is public, so nothing secret can live in
   it; `local.zsh` is where such exports go instead
 - admin access, which `fnox` keeps in the Keychain behind Touch ID. The profiles
   are declared in `~/.config/fnox/config.toml`, the values are the hand-made
-  part: `fnox set NAME --global -P PROFILE` asks for one. The everyday logins next
-  to them get narrow credentials, made anew for every machine
+  part: `fnox set NAME --global -P PROFILE` asks for one
 - `~/.kube`, `~/.docker` and the rest of the client state
 - the first launch of OrbStack and 1Password — they will ask for system
   permissions
@@ -217,7 +215,7 @@ directories on `fpath` before `compinit`: the one misecompsync writes and
 | `[tools]` | Languages and CLI utilities. Backends: registry, `npm:`, `gem:`, `pipx:`, `github:`, `http:` |
 | `[bootstrap.packages]` | System packages and GUI apps. `brew:`/`brew-cask:` are installed by mise through Homebrew itself |
 | `[bootstrap.repos]` | The oh-my-zsh clone, for its plugin files |
-| `[dotfiles]` | Symlinks (`~/.config/nvim`, `~/.config/mise/config.toml`, `~/.gitconfig`, `~/.config/starship.toml`, `~/.claude/CLAUDE.md` (also as the `AGENTS.md` of Codex), `~/.config/fnox/config.toml`, `~/.config/zsh/rc.zsh`) and the single `source` line in `.zshrc` |
+| `[dotfiles]` | Symlinks from `$HOME` to the files under `home/`, and the single `source` line in `.zshrc` |
 | `[bootstrap.user]` | Login shell |
 | `[bootstrap.hooks.pre-packages]` | Installs Homebrew on macOS before the `brew:` packages |
 | `[doctor.checks.*]` | Probes for the accounts the repo cannot install — run by `mise doctor project` |
@@ -236,11 +234,21 @@ paths do not help here: then CI breaks, where the repo does not live in
 `~/dotfiles`.
 
 To add a tool — a line in `[tools]`, then `mise install`.
-### The ssh key
+To add a system package — `mise bootstrap packages use brew:foo`.
+To pull a changed dotfile into the repo — `mise bootstrap dotfiles add ~/.foo`.
+To see what is actually installed right now — `mise ls`.
+
+The repository is public, so `dotfiles add` is the one place a secret could leak
+in here: the command copies the whole file. Look at what actually arrived before
+committing. Tokens and keys are not kept here and must not be — they belong in
+the password manager or the Keychain. `user.signingkey` in `.gitconfig` is just a path to a
+reference to the key; the public half is in `home/.config/git/allowed_signers` and at
+<https://github.com/mokevnin.keys>.
+
+## The ssh key
 
 Every machine has a key of its own, made inside the Secure Enclave: it cannot be
-copied off the Mac and signs without a prompt. It signs the commits and opens
-gitlab.hexlet.io.
+copied off the Mac. It signs the commits and opens GitLab.
 
 ```sh
 sc_auth create-ctk-identity -l ssh -k p-256-ne -t none
@@ -250,22 +258,10 @@ mv id_ecdsa_sk_rk_ssh ~/.ssh/id_enclave && mv id_ecdsa_sk_rk_ssh.pub ~/.ssh/id_e
 
 Then add `~/.ssh/id_enclave.pub`:
 
-- to GitHub as a **Signing Key** only. An authentication key opens every repository
-  of the account, the ones kept from the everyday tokens included
-- to gitlab.hexlet.io for authentication and signing
+- to GitHub as a **Signing Key** only, git goes there over https
+- to GitLab for authentication and signing
 - to `home/.config/git/allowed_signers`, next to the older keys, which still verify
   the older commits
-
-To add a system package — `mise bootstrap packages use brew:foo`.
-To pull a changed dotfile into the repo — `mise bootstrap dotfiles add ~/.foo`.
-To see what is actually installed right now — `mise ls`.
-
-The repository is public, so `dotfiles add` is the one place a secret could leak
-in here: the command copies the whole file. Look at what actually arrived before
-committing. Tokens and keys are not kept here and must not be — they belong in
-1Password or the Keychain. `user.signingkey` in `.gitconfig` is just a path to a
-reference to the key; the public half is in `home/.config/git/allowed_signers` and at
-<https://github.com/mokevnin.keys>.
 
 ## VIM
 
