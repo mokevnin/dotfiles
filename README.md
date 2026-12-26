@@ -103,13 +103,8 @@ their own:
   it; `local.zsh` is where those exports go instead
 - admin access, which `fnox` keeps in the Keychain behind Touch ID. The profiles
   are declared in `~/.config/fnox/config.toml`, the values are the hand-made
-  part: `fnox set GH_TOKEN --global -P admin` asks for the GitHub token,
-  `fnox set GITLAB_TOKEN --global -P gitlab-admin` for the GitLab one,
-  `~/.config/fnox/store-aws-key.sh` reads the AWS key pair on stdin
-- `yc`: the profile `default` holds a key of the service account mac-agent, which
-  only reads. `yc-admin` runs a command as mac-admin after a Touch ID; its key goes
-  in with `fnox set YC_ADMIN_KEY_FILE --global -P yandex-admin < key.json`. Make new
-  keys for a new machine, and delete the old ones
+  part: `fnox set NAME --global -P PROFILE` asks for one. The everyday logins next
+  to them get narrow credentials, made anew for every machine
 - `~/.kube`, `~/.docker` and the rest of the client state
 - the first launch of OrbStack and 1Password — they will ask for system
   permissions

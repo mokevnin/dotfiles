@@ -1,5 +1,5 @@
 # Admin access lives here, behind Touch ID: fnox exec -P admin -- gh ...
-# Everyday logins (gh, git) hold narrow tokens and do not go through fnox.
+# Everyday logins hold narrow tokens and do not ask for anything.
 # This file is public: it names Keychain items, the values stay in the Keychain.
 
 [providers.touchid]
@@ -27,7 +27,8 @@ AWS_ACCESS_KEY_ID = { provider = "keychain", value = "aws-owner-id", env = "exec
 GITLAB_TOKEN = { provider = "touchid", value = "gitlab-admin", env = "exec", if_missing = "error" }
 
 # The authorized key of the service account mac-admin, an administrator of the
-# Hexlet cloud. yc takes a key only from a file.
+# Hexlet cloud. yc takes a key only from a file, so run `yc-admin ...` in place of
+# `yc ...`: it calls fnox itself.
 [profiles.yandex-admin.secrets]
 YC_ADMIN_KEY_FILE = { provider = "touchid", value = "yandex-admin", env = "exec", as_file = true, if_missing = "error" }
 
