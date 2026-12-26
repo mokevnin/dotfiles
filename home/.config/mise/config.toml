@@ -220,17 +220,23 @@ adopt = true
 homebrew_metadata = true
 
 # System packages. brew:/brew-cask: are installed by mise, but through Homebrew itself.
+# Only what the whole machine uses: a package one project needs (a database, a
+# library) is declared in the mise.toml of that project.
 [bootstrap.packages]
 # mise's own build has self-update disabled ("update mise the same way you
 # installed it"), and that way is brew — so brew is what moves it.
 "brew:mise" = "latest"
 "brew:wget" = "latest"
+"brew:git" = "latest"                     # newer than the one of the Command Line Tools
+"brew:bash" = "latest"                    # macOS stopped at 3.2
+"brew:ffmpeg" = "latest"                  # yt-dlp merges video and audio with it
 "brew:sox" = "latest"
 "brew:tmux" = "latest"                    # overmind runs the Procfile in a tmux session and does not pull it in
 "brew:git-lfs" = "latest"                 # the lfs filter is set up in .gitconfig
 "brew-cask:ghostty" = "latest"
 "brew-cask:orbstack" = "latest"           # the docker daemon; docker-cli is useless without one
 "brew-cask:1password" = "latest"          # passwords
+"brew-cask:1password-cli" = "latest"
 "brew-cask:google-chrome" = "latest"
 "brew-cask:visual-studio-code" = "latest"
 "brew-cask:slack" = "latest"
@@ -240,6 +246,7 @@ homebrew_metadata = true
 "brew-cask:claude" = "latest"
 "brew-cask:obs" = "latest"
 "brew-cask:audacity" = "latest"
+"brew-cask:textream" = "latest"
 # pkg casks: brew installs them through installer(8), so they ask for a password
 "brew-cask:zoom" = "latest"
 "brew-cask:nordvpn" = "latest"
