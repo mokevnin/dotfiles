@@ -146,6 +146,7 @@ pitchfork = "latest"
 pandoc = "latest"
 pkl = "latest"
 ripgrep = "latest"
+"aqua:boyter/scc" = "latest"     # code statistics
 sd = "latest"                   # replaces gnu-sed
 starship = "latest"             # prompt, configured by starship.toml
 shellcheck = "latest"
@@ -154,7 +155,6 @@ stylua = "latest"               # lua formatter, also checks the nvim config in 
 taplo = "latest"                # lints the toml, see .mise.toml
 tealdeer = "latest"             # provides tldr
 terraform = "latest"
-tokei = "latest"                # code statistics, replaces scc
 # nvim-treesitter shells out to this to compile a parser that has no prebuilt
 # artifact. The brew formula is tree-sitter-cli; in the registry it is the
 # aqua package under the plain name.
