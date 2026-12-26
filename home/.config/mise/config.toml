@@ -462,7 +462,7 @@ done || true
 '''
 
 [tasks.clean]
-description = "prune docker, idle agent worktrees, brew, unused mise versions, cargo target dirs, test browsers and the go, gopls, golangci-lint, easement, uv, npm, npx, yarn, pnpm, mise, gradle, nuget and trivy caches"
+description = "prune docker, idle agent worktrees, brew, unused mise versions, cargo target dirs, test browsers and the go, gopls, golangci-lint, easement, uv, npm, npx, yarn, pnpm, mise, gradle, nuget and trivy caches, and pitchfork logs"
 depends = ["clean:docker", "clean:worktrees"]
 run = [
   "brew cleanup --prune=all -s || echo 'brew cleanup failed, continuing'",
@@ -510,6 +510,15 @@ run = [
   # Left over from yarn berry projects; nothing here uses yarn anymore.
   "rm -rf \"$HOME/.yarn/berry/cache\"",
   "trivy clean --all || echo 'trivy clean failed, continuing'",
+  # pitchfork keeps the output of every daemon forever, those of deleted worktrees
+  # included (4G here). Its logs are one SQLite file that does not shrink when
+  # rows go, hence the vacuum; it waits for a running supervisor to let go.
+  '''
+  db="$HOME/.local/state/pitchfork/logs/logs.db"
+  [ -f "$db" ] || exit 0
+  pitchfork logs --clear && sqlite3 -cmd '.timeout 30000' "$db" 'vacuum' 'pragma wal_checkpoint(truncate)' >/dev/null ||
+    echo 'pitchfork log cleanup failed, continuing'
+  ''',
   # Docker Scout's SBOM cache, 7G here, and not covered by the docker prune.
   "rm -rf \"$HOME/.docker/scout\"",
   # Only packages no project references anymore. Projects get their files cloned
