@@ -1,18 +1,19 @@
 [user]
 	name = Kirill Mokevnin
 	email = mokevnin@gmail.com
-	signingkey = ~/.ssh/id_home
+	signingkey = ~/.ssh/id_enclave
 
 [init]
 	defaultBranch = main
 
-# commits signed with the ssh key copied out of 1Password to ~/.ssh/id_home,
-# so signing works while 1Password is locked
+# commits are signed with the key of the Secure Enclave, which asks for nothing;
+# id_enclave is only a reference to it
 [commit]
 	gpgsign = true
 [gpg]
 	format = ssh
 [gpg "ssh"]
+	program = ~/.local/bin/git-ssh-sign
 	allowedSignersFile = ~/.config/git/allowed_signers
 
 # requires git-lfs (brew:git-lfs)
@@ -22,10 +23,16 @@
 	process = git-lfs filter-process
 	required = true
 
-# gh comes from mise, hence no absolute path
+# GitHub over https only, whatever the remote says: a token per owner reaches the
+# repositories it was given, an SSH key would reach all of them
+[url "https://github.com/"]
+	insteadOf = git@github.com:
+	insteadOf = ssh://git@github.com/
 [credential "https://github.com"]
+	useHttpPath = true
 	helper =
-	helper = !gh auth git-credential
+	helper = !~/.local/bin/git-credential-github-owner
+# gh comes from mise, hence no absolute path
 [credential "https://gist.github.com"]
 	helper =
 	helper = !gh auth git-credential

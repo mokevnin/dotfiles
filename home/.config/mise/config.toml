@@ -239,7 +239,7 @@ homebrew_metadata = true
 "brew:git-lfs" = "latest"                 # the lfs filter is set up in .gitconfig
 "brew-cask:ghostty" = "latest"
 "brew-cask:orbstack" = "latest"           # the docker daemon; docker-cli is useless without one
-"brew-cask:1password" = "latest"          # op-ssh-sign signs the commits
+"brew-cask:1password" = "latest"          # passwords; ssh and signing do not use it
 "brew-cask:google-chrome" = "latest"
 "brew-cask:visual-studio-code" = "latest"
 "brew-cask:slack" = "latest"
@@ -263,6 +263,11 @@ homebrew_metadata = true
 [bootstrap.repos]
 "~/.oh-my-zsh" = { url = "https://github.com/ohmyzsh/ohmyzsh.git", ref = "master", depth = 1 }
 
+# Ahead of the tools, so that `gh` is the wrapper that picks the token by the
+# owner of the repository; see the comment in it.
+[env]
+_.path = ["~/.local/libexec/gh-owner"]
+
 [dotfiles]
 "~/.local/bin/claude-kirill" = "~/dotfiles/home/.local/bin/claude-kirill"
 "~/.local/bin/claude-kirill-mokevnin" = "~/dotfiles/home/.local/bin/claude-kirill-mokevnin"
@@ -275,6 +280,15 @@ homebrew_metadata = true
 "~/.claude-kirill-mokevnin/CLAUDE.md" = "~/dotfiles/home/.claude/CLAUDE.md"
 "~/.codex/AGENTS.md" = "~/dotfiles/home/.claude/CLAUDE.md"
 "~/.codex-kirill/AGENTS.md" = "~/dotfiles/home/.claude/CLAUDE.md"
+# Codex keeps its own approvals in default.rules; these are the ones both accounts share.
+"~/.codex/rules/git.rules" = "~/dotfiles/home/.codex/rules/git.rules"
+"~/.codex-kirill/rules/git.rules" = "~/dotfiles/home/.codex/rules/git.rules"
+"~/.local/bin/git-credential-github-owner" = "~/dotfiles/home/.local/bin/git-credential-github-owner"
+"~/.local/libexec/gh-owner/gh" = "~/dotfiles/home/.local/libexec/gh-owner/gh"
+"~/.local/bin/git-ssh-sign" = "~/dotfiles/home/.local/bin/git-ssh-sign"
+# One Include line in ~/.ssh/config, which OrbStack edits too.
+"~/.ssh/enclave.conf" = "~/dotfiles/home/.ssh/enclave.conf"
+"~/.ssh/config/enclave" = { line = "Include ~/.ssh/enclave.conf" }
 "~/.config/fnox/config.toml" = "~/dotfiles/home/.config/fnox/config.toml"
 "~/.config/fnox/store-aws-key.sh" = "~/dotfiles/home/.config/fnox/store-aws-key.sh"
 "~/.config/nvim" = "~/dotfiles/home/.config/nvim"
@@ -300,20 +314,6 @@ builtin = "tool-update"
 
 [bootstrap.user]
 login_shell = "zsh"
-
-# The hand-written half of ~/.ssh/config, now in a marked region mise keeps at
-# the end of the file; OrbStack's Include stays above it, where it has to be.
-# Keys come from the 1Password agent, except on GitHub and gitlab.hexlet.io:
-# there a copy of the key (~/.ssh/id_home, see the commit-signing check below)
-# keeps push working while 1Password is locked. mise writes `Host *` last
-# whatever the order here, so the exception still matches first.
-[bootstrap.ssh.config."github.com gitlab.hexlet.io"]
-identity_agent = "none"
-identity_file = "~/.ssh/id_home"
-identities_only = true
-
-[bootstrap.ssh.config."*"]
-identity_agent = "1password"
 
 # The machine's own settings — the one part of it this repo did not describe.
 # Only what was actually changed here by hand is declared: the point is to
@@ -545,9 +545,9 @@ hint = "Run `glab auth login`."
 timeout = "10s"
 
 [doctor.checks.commit-signing]
-description = "the ssh key copy is in place — .gitconfig signs every commit with it"
-run = '[ -f "$HOME/.ssh/id_home" ] && ssh-keygen -y -f "$HOME/.ssh/id_home" >/dev/null'
-hint = 'Copy the key out of 1Password: umask 077; op read --account mokevnins.1password.com "op://Private/Home SSH Key/private key?ssh-format=openssh" > ~/.ssh/id_home'
+description = "the ssh key of the Secure Enclave is in place and signs without a prompt"
+run = 'echo probe | ~/.local/bin/git-ssh-sign -q -Y sign -n doctor -f "$HOME/.ssh/id_enclave" >/dev/null 2>&1'
+hint = "Make a key for this machine, see \"The ssh key\" in README.md of ~/dotfiles."
 
 [doctor.checks.commit-verification]
 description = "the current SSH signing key is trusted for Git signature verification"

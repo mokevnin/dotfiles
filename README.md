@@ -88,12 +88,13 @@ after it had already started.
 The repo describes the machine, but not the accounts. These will not show up on
 their own:
 
-- the ssh key copy — the keys live in the 1Password agent, which `Host *`
-  in `[bootstrap.ssh]` points at. GitHub and gitlab.hexlet.io are the
-  exception: their `Host` entry uses `~/.ssh/id_home`, a copy of the key pulled
-  with `op read` (see the hint of `mise doctor`), and `.gitconfig` signs commits
-  with it. That way push and signing keep working while 1Password is locked.
-  The `Host` entries are declared; the key file is the hand-made part
+- the ssh key, see [below](#the-ssh-key)
+- the GitHub tokens, a fine-grained one per owner: the owners are the entries of
+  the `github` profile in `~/.config/fnox/config.toml`, and
+  `fnox set MOKEVNIN --global -P github` asks for one. Give it Contents, Issues
+  and Pull requests to write and Actions to read. `git` and `gh` pick the token by
+  the owner of the repository; an owner without one, and a repository its token
+  was not given, are reached with `fnox exec -P admin -- git ...` and Touch ID
 - logins: `gh auth login`, `glab auth login`, claude, codex
 - tokens: `~/.npmrc` (npmjs + npm.pkg.github.com), plus
   `CODEX_GITHUB_PERSONAL_ACCESS_TOKEN` and `YANDEX_TRACKER_MCP_TOKEN` in
@@ -103,6 +104,7 @@ their own:
 - admin access, which `fnox` keeps in the Keychain behind Touch ID. The profiles
   are declared in `~/.config/fnox/config.toml`, the values are the hand-made
   part: `fnox set GH_TOKEN --global -P admin` asks for the GitHub token,
+  `fnox set GITLAB_TOKEN --global -P gitlab-admin` for the GitLab one,
   `~/.config/fnox/store-aws-key.sh` reads the AWS key pair on stdin
 - `~/.kube`, `~/.docker` and the rest of the client state
 - the first launch of OrbStack and 1Password — they will ask for system
@@ -111,7 +113,7 @@ their own:
 To check that everything lined up: `mise bootstrap status` — every line there
 should read `installed`/`applied`. That covers the declarative parts only; the
 hand-made half of this list is checked by `mise doctor project`, which probes
-the logins, the ssh key copy and the npm tokens and prints a hint for
+the logins, the ssh key and the npm tokens and prints a hint for
 whatever is still missing.
 
 ## Commands
@@ -211,7 +213,6 @@ directories on `fpath` before `compinit`: the one misecompsync writes and
 | `[bootstrap.repos]` | The oh-my-zsh clone, for its plugin files |
 | `[dotfiles]` | Symlinks (`~/.config/nvim`, `~/.config/mise/config.toml`, `~/.gitconfig`, `~/.config/starship.toml`, `~/.claude/CLAUDE.md` (also as the `AGENTS.md` of Codex), `~/.config/fnox/config.toml`, `~/.config/zsh/rc.zsh`) and the single `source` line in `.zshrc` |
 | `[bootstrap.user]` | Login shell |
-| `[bootstrap.ssh]` | The `Host` entries of `~/.ssh/config`, in a region mise marks off at the end of the file |
 | `[bootstrap.hooks.pre-packages]` | Installs Homebrew on macOS before the `brew:` packages |
 | `[doctor.checks.*]` | Probes for the accounts the repo cannot install — run by `mise doctor project` |
 | `[tasks.upgrade]` | Updates both halves of the machine — `mise upgrade` for `[tools]`, `brew upgrade` for everything Homebrew owns |
@@ -229,6 +230,26 @@ paths do not help here: then CI breaks, where the repo does not live in
 `~/dotfiles`.
 
 To add a tool — a line in `[tools]`, then `mise install`.
+### The ssh key
+
+Every machine has a key of its own, made inside the Secure Enclave: it cannot be
+copied off the Mac and signs without a prompt. It signs the commits and opens
+gitlab.hexlet.io.
+
+```sh
+sc_auth create-ctk-identity -l ssh -k p-256-ne -t none
+cd "$(mktemp -d)" && ssh-keygen -w /usr/lib/ssh-keychain.dylib -K -N ""
+mv id_ecdsa_sk_rk_ssh ~/.ssh/id_enclave && mv id_ecdsa_sk_rk_ssh.pub ~/.ssh/id_enclave.pub
+```
+
+Then add `~/.ssh/id_enclave.pub`:
+
+- to GitHub as a **Signing Key** only. An authentication key opens every repository
+  of the account, the ones kept from the everyday tokens included
+- to gitlab.hexlet.io for authentication and signing
+- to `home/.config/git/allowed_signers`, next to the older keys, which still verify
+  the older commits
+
 To add a system package — `mise bootstrap packages use brew:foo`.
 To pull a changed dotfile into the repo — `mise bootstrap dotfiles add ~/.foo`.
 To see what is actually installed right now — `mise ls`.
@@ -236,8 +257,8 @@ To see what is actually installed right now — `mise ls`.
 The repository is public, so `dotfiles add` is the one place a secret could leak
 in here: the command copies the whole file. Look at what actually arrived before
 committing. Tokens and keys are not kept here and must not be — they belong in
-1Password. `user.signingkey` in `.gitconfig` is just a path to the key copy outside
-the repo; the public half is in `home/.config/git/allowed_signers` and at
+1Password or the Keychain. `user.signingkey` in `.gitconfig` is just a path to a
+reference to the key; the public half is in `home/.config/git/allowed_signers` and at
 <https://github.com/mokevnin.keys>.
 
 ## VIM

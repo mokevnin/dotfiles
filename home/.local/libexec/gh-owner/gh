@@ -1,0 +1,49 @@
+#!/bin/sh
+# gh with the everyday token of the repository's owner: gh keeps one token per
+# host, a fine-grained token covers one owner. The owner comes from -R, GH_REPO,
+# an `api` path, the argument of `gh repo`, a github.com URL or the remote of the current directory. Without
+# a token for it gh runs as it is logged in. GH_TOKEN wins, so
+# `fnox exec -P admin -- gh ...` stays the admin.
+self=$(cd "$(dirname "$0")" && pwd -P)
+real=''
+old_ifs=$IFS
+IFS=:
+for dir in $PATH $HOME/.local/share/mise/shims; do
+  [ -x "$dir/gh" ] && [ "$(cd "$dir" && pwd -P)" != "$self" ] && real=$dir/gh && break
+done
+IFS=$old_ifs
+[ -n "$real" ] || { echo 'gh-owner: gh is not installed' >&2; exit 127; }
+if [ -n "${GH_TOKEN:-}${GITHUB_TOKEN:-}" ] || [ "${1:-}" = auth ]; then exec "$real" "$@"; fi
+
+owner='' previous=''
+for arg in "$@"; do
+  case "$previous" in -R | --repo) owner=$arg; break ;; esac
+  case "$arg" in
+    --repo=*) owner=${arg#--repo=}; break ;;
+    -R?*) owner=${arg#-R}; break ;;
+    https://github.com/*) owner=${arg#https://github.com/}; break ;;
+  esac
+  previous=$arg
+done
+if [ -z "$owner" ] && [ "${1:-}" = repo ]; then
+  case "${3:-}" in -*) ;; */*) owner=$3 ;; esac
+fi
+if [ -z "$owner" ] && [ "${1:-}" = api ]; then
+  for arg in "$@"; do
+    case "${arg#/}" in
+      repos/\{owner\}* | repos/:owner*) break ;;
+      repos/*/* | orgs/*) owner=${arg#/}; owner=${owner#*/}; break ;;
+    esac
+  done
+fi
+owner=${owner#https://}
+owner=${owner#github.com/}
+[ -n "$owner" ] || owner=${GH_REPO:-}
+if [ -z "$owner" ]; then
+  owner=$(git remote get-url origin 2>/dev/null | sed -nE 's#^.*github\.com[:/]+([^/]+)/.*$#\1#p')
+fi
+name=$(printf %s "${owner%%/*}" | tr 'a-z-' 'A-Z_')
+case "$name" in '' | *[!A-Z0-9_]*) exec "$real" "$@" ;; esac
+token=$(cd / && PATH="$PATH:$HOME/.local/share/mise/shims" fnox get "$name" -P github 2>/dev/null) || token=''
+[ -z "$token" ] || export GH_TOKEN="$token"
+exec "$real" "$@"

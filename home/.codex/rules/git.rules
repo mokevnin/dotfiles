@@ -1,0 +1,4 @@
+# Everyday git runs outside the sandbox without a prompt: inside it .git is
+# read-only and the Keychain and the Secure Enclave are out of reach. What these
+# commands may touch is limited by the token of the repository's owner.
+prefix_rule(pattern=["git", ["add", "commit", "fetch", "pull", "push"]], decision="allow")

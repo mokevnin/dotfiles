@@ -1,0 +1,5 @@
+#!/bin/sh
+# gpg.ssh.program: ssh-keygen that finds the signing key in the Secure Enclave.
+# A wrapper and not a variable of the shell, so that GUI apps sign as well.
+export SSH_SK_PROVIDER=/usr/lib/ssh-keychain.dylib
+exec /usr/bin/ssh-keygen "$@"

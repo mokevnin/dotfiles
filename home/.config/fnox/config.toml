@@ -20,3 +20,21 @@ GH_TOKEN = { provider = "touchid", value = "github-admin", env = "exec", if_miss
 [profiles.aws-admin.secrets]
 AWS_SECRET_ACCESS_KEY = { provider = "touchid", value = "aws-owner", env = "exec", if_missing = "error" }
 AWS_ACCESS_KEY_ID = { provider = "keychain", value = "aws-owner-id", env = "exec", if_missing = "error" }
+
+# gitlab.hexlet.io runs in Admin Mode: only a token with the admin_mode scope is
+# an administrator there, the everyday login of glab is a plain user.
+[profiles.gitlab-admin.secrets]
+GITLAB_TOKEN = { provider = "touchid", value = "gitlab-admin", env = "exec", if_missing = "error" }
+
+# The everyday GitHub tokens, one per owner: a fine-grained token cannot span two
+# of them. No Touch ID, and env = false keeps them out of `fnox exec`.
+[providers.github]
+type = "keychain"
+service = "fnox-github"
+
+[profiles.github.secrets]
+GETSPHERICON = { provider = "github", value = "getsphericon", env = false, if_missing = "error" }
+MOKEVNIN = { provider = "github", value = "mokevnin", env = false, if_missing = "error" }
+HEXLET = { provider = "github", value = "hexlet", env = false, if_missing = "error" }
+HEXLET_COMPONENTS = { provider = "github", value = "hexlet-components", env = false, if_missing = "error" }
+HEXLET_BASICS = { provider = "github", value = "hexlet-basics", env = false, if_missing = "error" }
