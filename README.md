@@ -101,6 +101,10 @@ their own:
 - the login of `glab`, after the `gitlab-admin` token below is in place:
   `fnox exec -P gitlab-admin -- ~/dotfiles/home/.config/fnox/glab-everyday.sh`
 - logins: claude, codex
+- the mise plugin of Claude Code, once per account: plugins live in the config
+  directory of each one, so repeat it with the `claude-kirill*` wrappers. It gives
+  the agent's shell commands the tools and `[env]` of the project they run in:
+  `claude plugin install mise --marketplace https://mise.jdx.dev/claude-code/marketplace.json`
 - tokens: `//npm.pkg.github.com/:_authToken=` in `~/.npmrc`, a classic GitHub token
   with `read:packages` alone, since GitHub Packages takes no fine-grained ones.
   Publishing to npmjs has the `npm` profile of fnox. The rest goes to
