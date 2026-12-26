@@ -534,15 +534,29 @@ run = [
 # `mise bootstrap status` covers only the declarative parts. Checks just inspect
 # state; mise never runs the hints.
 [doctor.checks.gh]
-description = "gh is authenticated — git credentials come from it, see .gitconfig"
-run = "gh auth status"
-hint = "Run `gh auth login`."
+description = "gh is logged in with a fine-grained token, and git keeps no other one"
+run = '''
+case "$(env -u GH_TOKEN -u GITHUB_TOKEN gh auth token)" in github_pat_*) ;; *) exit 1 ;; esac
+! printf 'protocol=https\nhost=github.com\n\n' | git credential-osxkeychain get 2>/dev/null | grep -q '^password='
+'''
+hint = "A browser login opens every repository. Revoke it at github.com/settings/applications, then see \"What is left to do by hand\" in README.md of ~/dotfiles."
+timeout = "10s"
+
+[doctor.checks.github-tokens]
+description = "every owner in the github profile of fnox has a token"
+run = '''
+cd /
+names=$(sed -n '/^\[profiles.github.secrets\]/,$ s/^\([A-Z_]*\) = .*/\1/p' "$HOME/.config/fnox/config.toml")
+[ -n "$names" ] || exit 1
+for name in $names; do fnox get "$name" -P github >/dev/null 2>&1 || { echo "no token: $name"; exit 1; }; done
+'''
+hint = "Make a fine-grained token for the owner and store it: `fnox set NAME --global -P github`."
 timeout = "10s"
 
 [doctor.checks.glab]
-description = "glab is authenticated"
-run = "glab auth status"
-hint = "Run `glab auth login`."
+description = "glab is logged in with a token that cannot read the account's keys"
+run = "glab api user >/dev/null 2>&1 && ! glab api user/keys >/dev/null 2>&1"
+hint = "Run `fnox exec -P gitlab-admin -- ~/dotfiles/home/.config/fnox/glab-everyday.sh`."
 timeout = "10s"
 
 [doctor.checks.commit-signing]

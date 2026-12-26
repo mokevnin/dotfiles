@@ -39,7 +39,7 @@ git clone https://github.com/mokevnin/dotfiles.git ~/dotfiles
 cd ~/dotfiles
 ```
 
-Later, once the keys are in place: `git remote set-url origin git@github.com:mokevnin/dotfiles.git`.
+It stays on https: `.gitconfig` turns the ssh addresses of GitHub into https ones.
 
 ### 4. Run it
 
@@ -95,7 +95,13 @@ their own:
   and Pull requests to write and Actions to read. `git` and `gh` pick the token by
   the owner of the repository; an owner without one, and a repository its token
   was not given, are reached with `fnox exec -P admin -- git ...` and Touch ID
-- logins: `gh auth login`, `glab auth login`, claude, codex
+- the login `gh` falls back to outside a repository:
+  `fnox get MOKEVNIN -P github | gh auth login --with-token`. A login through the
+  browser, of `gh` or of another tool that asks for the `repo` scope, brings a
+  token for every repository and bypasses all of the above
+- the login of `glab`, after the `gitlab-admin` token below is in place:
+  `fnox exec -P gitlab-admin -- ~/dotfiles/home/.config/fnox/glab-everyday.sh`
+- logins: claude, codex
 - tokens: `~/.npmrc` (npmjs + npm.pkg.github.com), plus
   `CODEX_GITHUB_PERSONAL_ACCESS_TOKEN` and `YANDEX_TRACKER_MCP_TOKEN` in
   `~/.config/zsh/local.zsh` — the one shell file that is deliberately untracked,
