@@ -196,6 +196,7 @@ zoxide = "latest"               # smart cd
 aws-cli = { version = "latest", symlink_bins = "true" }
 "npm:sentry" = "latest"
 yt-dlp = { version = "latest", rename_exe = "yt-dlp" }
+"github:jdx/fnox" = { version = "1.55.0", asset_pattern = "fnox-touch-id-aarch64-apple-darwin.zip", strip_components = "0", bin_path = "Fnox.app/Contents/MacOS" }
 
 # Completions are generated, not tracked. postinstall covers the day-to-day —
 # it runs once per `mise install`/`upgrade` batch, not once per tool, and
