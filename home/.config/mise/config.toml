@@ -424,7 +424,8 @@ run = [
   "rm -rf \"$(mise cache path)/aqua-registry/compiled\"",
 ]
 
-# Everything that can be thrown away and rebuilt on demand. Every step is
+# Everything global that can be thrown away and rebuilt on demand; what is inside
+# a project, worktrees and build output included, is up to the project. Every step is
 # best-effort: a failed prune is reported and the rest still runs. Docker is
 # started by hand, so its prune also skips itself when the daemon is down.
 [tasks."clean:docker"]
@@ -432,53 +433,12 @@ description = "prune docker"
 skip_if = "! docker info >/dev/null 2>&1"
 run = "docker system prune -af --volumes || echo 'docker prune failed, continuing'"
 
-# Agent worktrees (.claude/worktrees, and .worktrees where a project's own
-# task puts them, as hexlet-exercise-kit does) are left behind by the
-# sessions that made them, each with its own node_modules and build output
-# (five in hexlet held 4G, the kit's held 9.6G), and their mise.toml files keep
-# old tool versions from `mise prune`. One whose index has not changed for a
-# week goes. `git worktree remove` refuses a dirty one and keeps the branch, so
-# no commit is lost; a detached HEAD has no branch to keep its commits, so
-# those worktrees are left for a human. Trees under .worktrees nest at the depth
-# of the clone they belong to, so they are found by their .git file.
-[tasks."clean:worktrees"]
-description = "remove agent worktrees idle for a week"
-run = '''
-{
-  find "$HOME/projects" -maxdepth 8 \( -name node_modules -o -name .git -o -name target -o -name vendor \) -prune \
-    -o -type d -path '*/.claude/worktrees/*' -prune -print 2>/dev/null
-  # ~/projects/<org>/<repo>, the clones a metarepo keeps in its repos/, and
-  # ~/wt, where sessions put the kit's worktrees next to each other.
-  find "$HOME"/*/.worktrees "$HOME"/projects/*/*/.worktrees "$HOME"/projects/*/*/repos/*/.worktrees "$HOME"/wt \
-    -maxdepth 8 -name node_modules -prune \
-    -o -name .git -type f -exec grep -l '^gitdir: .*/worktrees/' {} + 2>/dev/null | sed 's|/\.git$||'
-} |
-while read -r wt; do
-  git -C "$wt" symbolic-ref -q HEAD >/dev/null 2>&1 || continue
-  index=$(git -C "$wt" rev-parse --path-format=absolute --git-path index) || continue
-  [ -n "$(find "$index" -mtime +7 2>/dev/null)" ] || continue
-  git -C "$wt" worktree remove "$wt" && echo "removed $wt"
-done || true
-'''
-
 [tasks.clean]
-description = "prune docker, idle agent worktrees, brew, unused mise versions, cargo target dirs, test browsers and the go, gopls, golangci-lint, easement, uv, npm, npx, yarn, pnpm, mise, gradle, nuget and trivy caches, and pitchfork logs"
-depends = ["clean:docker", "clean:worktrees"]
+description = "prune docker, brew, unused mise versions, test browsers, pitchfork logs and the go, gopls, golangci-lint, easement, uv, npm, npx, yarn, pnpm, aube, gh, mise, gradle, nuget and trivy caches"
+depends = ["clean:docker"]
 run = [
   "brew cleanup --prune=all -s || echo 'brew cleanup failed, continuing'",
   "mise prune --yes || echo 'mise prune failed, continuing'",
-  # cargo never trims target/ either: every build adds artifacts and none go
-  # (easement's reached 71G), so the directory is dropped and the next build
-  # starts over. Removing it is all `cargo clean` does, and it needs no
-  # toolchain on PATH, which a project-pinned rust would not have here.
-  '''
-  find "$HOME/projects" -maxdepth 6 \( -name node_modules -o -name .git -o -name target -o -name vendor \) -prune \
-    -o -name Cargo.toml -print 2>/dev/null |
-  while read -r manifest; do
-    target="${manifest%/Cargo.toml}/target"
-    [ -d "$target" ] && rm -rf "$target" && echo "removed $target"
-  done || true
-  ''',
   # The go build cache is never trimmed by go itself and grows without bound
   # (62G here); the next build just refills what it needs. It can fail with
   # "directory not empty" when a build races the cleanup, which is harmless.
@@ -528,6 +488,9 @@ run = [
   # own node_modules/.pnpm, and pnpm dlx keeps its own cache, yet it reached 18G
   # and store prune leaves it be.
   "rm -rf \"$HOME/Library/pnpm/store/v11/links\"",
+  # Package metadata of aube and API answers and run logs of gh, never evicted
+  # (0.6G and 0.4G here); both are fetched again when needed.
+  "rm -rf \"$HOME/.cache/aube\" \"$HOME/.cache/gh\"",
   # Downloaded tool archives and version lists (5G); mise prune keeps them.
   "mise cache clear || echo 'mise cache clear failed, continuing'",
   # That also takes the aqua registry and each tool's cached bin paths, and the
