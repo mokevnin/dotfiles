@@ -18,13 +18,5 @@
         ]
       }
     ]
-  },
-  "autoMode": {
-    "soft_deny": [
-      "$defaults",
-      "Bash(glab repo delete:*)",
-      "Bash(ghorg reclone:*)",
-      "Bash(psql * -c drop*)"
-    ]
   }
 }
