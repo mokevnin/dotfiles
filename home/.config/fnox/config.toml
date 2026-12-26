@@ -26,6 +26,11 @@ AWS_ACCESS_KEY_ID = { provider = "keychain", value = "aws-owner-id", env = "exec
 [profiles.gitlab-admin.secrets]
 GITLAB_TOKEN = { provider = "touchid", value = "gitlab-admin", env = "exec", if_missing = "error" }
 
+# The authorized key of the service account mac-admin, an administrator of the
+# Hexlet cloud. yc takes a key only from a file.
+[profiles.yandex-admin.secrets]
+YC_ADMIN_KEY_FILE = { provider = "touchid", value = "yandex-admin", env = "exec", as_file = true, if_missing = "error" }
+
 # The everyday GitHub tokens, one per owner: a fine-grained token cannot span two
 # of them. No Touch ID, and env = false keeps them out of `fnox exec`.
 [providers.github]

@@ -1,0 +1,21 @@
+#!/bin/sh
+# yc as mac-admin, the administrator of the Hexlet cloud, after a Touch ID:
+# yc-admin iam api-key create ... The key comes from fnox in a file that lives as
+# long as the command; yc gets a short-lived IAM token made from it and keeps the
+# cloud and the folder of the active profile.
+set -eu
+if [ -z "${YC_ADMIN_KEY_FILE:-}" ]; then
+  exec fnox exec -P yandex-admin -- "$0" "$@"
+fi
+umask 077
+home=$(mktemp -d)
+trap 'rm -rf "$home"' EXIT
+# yc reads a key only from a profile, so the profile is made in a home of its own.
+HOME=$home yc config profile create admin >/dev/null 2>&1
+HOME=$home yc config set service-account-key "$YC_ADMIN_KEY_FILE" >/dev/null 2>&1
+YC_IAM_TOKEN=$(HOME=$home yc iam create-token 2>/dev/null)
+rm -rf "$home"
+[ -n "$YC_IAM_TOKEN" ] || { echo 'yc-admin: no IAM token for mac-admin' >&2; exit 1; }
+export YC_IAM_TOKEN
+unset YC_ADMIN_KEY_FILE
+exec yc "$@"

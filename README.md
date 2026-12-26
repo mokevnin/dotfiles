@@ -106,6 +106,10 @@ their own:
   part: `fnox set GH_TOKEN --global -P admin` asks for the GitHub token,
   `fnox set GITLAB_TOKEN --global -P gitlab-admin` for the GitLab one,
   `~/.config/fnox/store-aws-key.sh` reads the AWS key pair on stdin
+- `yc`: the profile `default` holds a key of the service account mac-agent, which
+  only reads. `yc-admin` runs a command as mac-admin after a Touch ID; its key goes
+  in with `fnox set YC_ADMIN_KEY_FILE --global -P yandex-admin < key.json`. Make new
+  keys for a new machine, and delete the old ones
 - `~/.kube`, `~/.docker` and the rest of the client state
 - the first launch of OrbStack and 1Password — they will ask for system
   permissions

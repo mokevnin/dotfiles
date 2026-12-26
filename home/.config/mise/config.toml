@@ -285,6 +285,7 @@ _.path = ["~/.local/libexec/gh-owner"]
 "~/.codex-kirill/rules/git.rules" = "~/dotfiles/home/.codex/rules/git.rules"
 "~/.local/bin/git-credential-github-owner" = "~/dotfiles/home/.local/bin/git-credential-github-owner"
 "~/.local/libexec/gh-owner/gh" = "~/dotfiles/home/.local/libexec/gh-owner/gh"
+"~/.local/bin/yc-admin" = "~/dotfiles/home/.local/bin/yc-admin"
 "~/.local/bin/git-ssh-sign" = "~/dotfiles/home/.local/bin/git-ssh-sign"
 # One Include line in ~/.ssh/config, which OrbStack edits too.
 "~/.ssh/enclave.conf" = "~/dotfiles/home/.ssh/enclave.conf"
