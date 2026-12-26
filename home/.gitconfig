@@ -28,6 +28,8 @@
 [url "https://github.com/"]
 	insteadOf = git@github.com:
 	insteadOf = ssh://git@github.com/
+[url "git@gitlab.hexlet.io:"]
+	insteadOf = https://gitlab.hexlet.io/
 [credential "https://github.com"]
 	useHttpPath = true
 	helper =
