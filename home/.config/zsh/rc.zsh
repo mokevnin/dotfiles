@@ -20,7 +20,7 @@ eval "$(mise activate zsh)"
 # Completions. Almost nothing here ships a completion file — each tool prints
 # one from a subcommand instead, and the flag differs per tool. misecompsync
 # knows those flags for 130-odd tools and writes the files; the mise hooks that
-# call it are in the mise config, and the four tools it does not know about are in
+# call it are in the mise config, and the three tools it does not know about are in
 # mise-completions-sync/registry.toml. Nothing is generated at startup — these are two
 # directories of finished files, and they only have to be on fpath before
 # compinit reads it. The second one is where `mise completion zsh --install`

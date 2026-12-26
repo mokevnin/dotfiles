@@ -66,7 +66,7 @@ What happens, in order:
 | `[dotfiles]` | symlinks the files under `home/` to their places in `$HOME`, and writes the one line of `.zshrc` that sources `rc.zsh` |
 | `[bootstrap.user]` | login shell set to `/bin/zsh`. macOS has shipped zsh as the default since Catalina, so on a stock mac this is already true and nothing happens — the line is here to state it, not to change it |
 | `[bootstrap.macos]` | the preferences that were changed on this machine by hand: Dock on the left and hidden, tap to click, every text substitution off, screenshots into `~/Downloads/Screenshots`. Only these — anything still at the macOS default is deliberately not declared. Neither Dock nor Finder is restarted, so `killall Dock` afterwards |
-| `mise install` | the whole toolset, `yc` included. The longest part |
+| `mise install` | the whole toolset. The longest part |
 
 If mise is already on the machine, steps 3–4 collapse into a single command:
 
@@ -198,7 +198,7 @@ called from two hooks in `mise.toml`. `postinstall` runs after every
 `[bootstrap.hooks.post-tools]` does the full pass on a fresh machine, at the
 first moment the tool itself exists, and installs mise's own `_mise` alongside.
 
-The four tools its registry does not know about — `yc`, `docker-cli`,
+The three tools its registry does not know about — `docker-cli`,
 `sentry-cli`, `taplo` — are in [`registry.toml`](home/Library/Application%20Support/mise-completions-sync/registry.toml),
 which is merged on top of the built-in one. Note that the override is read
 through the `dirs` crate, so on macOS it belongs in `~/Library/Application

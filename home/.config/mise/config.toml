@@ -40,10 +40,7 @@ minimum_release_age = "24h"
 # claude-code and codex are the exception: they ship several builds a day and a
 # fix for yesterday's build is itself a release, so a day of waiting means
 # running a known-worse version. The exclude is matched by the [tools] name.
-# http:yc is excluded for another reason: its version list is a bare number with
-# no dates, and since every backend gets the cooldown mise warns about it on
-# each install and upgrade.
-minimum_release_age_excludes = ["claude-code", "codex", "http:yc"]
+minimum_release_age_excludes = ["claude-code", "codex"]
 # The aqua registry is baked in when mise itself is built, so a packaging fix
 # lands only with the next mise release — difftastic 0.71.0 renamed its assets
 # and every install failed until then. Fetching the registry instead costs one
@@ -177,17 +174,11 @@ zoxide = "latest"               # smart cd
 # different flag per tool — and this carries the table of those flags so that
 # this repo does not have to. See "The shell" in the README.
 "github:alltuner/mise-completions-sync" = "latest"
-# Google publishes the current Workspace CLI at a fixed URL for Apple silicon.
-"http:gwscli" = { version = "stable", url = "https://dl.google.com/workspace-cli/macos_silicon/gwscli", bin = "gwscli" }
-# The yandex-cloud-cli cask works, but it only wraps the vendor install.sh: the
-# plain binary cannot be a `binary` artifact, because it is ad-hoc signed and a
-# quarantined copy is killed by Gatekeeper, and its `uninstall delete:` asks for
-# a sudo password. The vendor ships plain versioned binaries, so yc is declared
-# as an http: tool instead of being curl|bash-ed from a hook. release/stable
-# holds the current version number and nothing else, which is the plain-text
-# format version_list_url reads — so this resolves "latest" and `mise upgrade`
-# picks new releases up on its own.
-"http:yc" = { version = "latest", url = "https://storage.yandexcloud.net/yandexcloud-yc/release/{{version}}/darwin/arm64/yc", bin = "yc", version_list_url = "https://storage.yandexcloud.net/yandexcloud-yc/release/stable" }
+# Google's own launcher: it downloads gwscli from dl.google.com on the first run
+# and looks for a newer one once a day, so the version here is of the launcher.
+# allow_low_downloads: npm has had it only since December 2026, too new for the
+# age check; the name is the one on developers.google.com.
+"npm:@googleworkspace/gwscli" = { version = "latest", allow_low_downloads = true }
 
 # nvim provider hosts, have to live inside the active node/ruby
 "npm:neovim" = "latest"
@@ -254,6 +245,7 @@ homebrew_metadata = true
 "brew-cask:nordvpn" = "latest"
 "brew-cask:session-manager-plugin" = "latest"  # the aws-cli needs it for `aws ssm start-session`
 "brew-cask:gcloud-cli" = "latest"
+"brew-cask:yandex-cloud-cli" = "latest"      # yc
 
 # Only the plugin files are used — git, vi-mode and eza are sourced directly by
 # rc.zsh. The framework around them (themes, plugins=(), the updater) is not
@@ -305,7 +297,7 @@ _.path = ["~/.local/libexec/gh-owner"]
 "~/.config/zsh/rc.zsh" = "~/dotfiles/home/.config/zsh/rc.zsh"
 "~/.zshenv" = "~/dotfiles/home/.zshenv"
 "~/.zshrc/rc" = { line = 'source ~/.config/zsh/rc.zsh' }
-# The four tools misecompsync's built-in registry does not cover. Not an XDG
+# The three tools misecompsync's built-in registry does not cover. Not an XDG
 # path: the override is read through the dirs crate, which on macOS means
 # ~/Library/Application Support rather than the ~/.local/share the README names.
 "~/Library/Application Support/mise-completions-sync/registry.toml" = "~/dotfiles/home/Library/Application Support/mise-completions-sync/registry.toml"
