@@ -102,7 +102,9 @@ their own:
 - the login of `glab`, after the `gitlab-admin` token below is in place:
   `fnox exec -P gitlab-admin -- ~/dotfiles/home/.config/fnox/glab-everyday.sh`
 - logins: claude, codex
-- tokens: `~/.npmrc` (npmjs), plus `YANDEX_TRACKER_MCP_TOKEN` in
+- tokens: `//npm.pkg.github.com/:_authToken=` in `~/.npmrc`, a classic GitHub token
+  with `read:packages` alone, since GitHub Packages takes no fine-grained ones.
+  Publishing to npmjs has the `npm` profile of fnox. Plus `YANDEX_TRACKER_MCP_TOKEN` in
   `~/.config/zsh/local.zsh` — the one shell file that is deliberately untracked,
   sourced last by `rc.zsh`. This repo is public, so nothing secret can live in
   it; `local.zsh` is where such exports go instead

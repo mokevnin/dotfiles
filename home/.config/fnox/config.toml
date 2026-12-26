@@ -32,6 +32,12 @@ GITLAB_TOKEN = { provider = "touchid", value = "gitlab-admin", env = "exec", if_
 [profiles.yandex-admin.secrets]
 YC_ADMIN_KEY_FILE = { provider = "touchid", value = "yandex-admin", env = "exec", as_file = true, if_missing = "error" }
 
+# Publishing to npmjs: fnox exec -P npm -- npm publish. The value is a whole
+# .npmrc with the one line of the token, npm reads it in place of ~/.npmrc. npm
+# lets a token that can publish live for 90 days at most.
+[profiles.npm.secrets]
+NPM_CONFIG_USERCONFIG = { provider = "touchid", value = "npm-publish", env = "exec", as_file = true, if_missing = "error" }
+
 # The everyday GitHub tokens, one per owner: a fine-grained token cannot span two
 # of them. No Touch ID, and env = false keeps them out of `fnox exec`.
 [providers.github]

@@ -581,6 +581,7 @@ run = '[ -f "$HOME/.config/zsh/local.zsh" ]'
 hint = "Put YANDEX_TRACKER_MCP_TOKEN there, out of 1Password."
 
 [doctor.checks.npm-token]
-description = "~/.npmrc carries the npmjs token"
-run = 'grep -q "^//registry.npmjs.org/:_authToken=" "$HOME/.npmrc"'
-hint = "Copy the token out of 1Password into ~/.npmrc."
+description = "npm.pkg.github.com accepts the token in ~/.npmrc"
+run = "cd / && npm whoami --registry=https://npm.pkg.github.com >/dev/null 2>&1"
+hint = "Make a classic GitHub token with read:packages alone and put it into ~/.npmrc, see README.md of ~/dotfiles."
+timeout = "10s"
