@@ -267,6 +267,11 @@ homebrew_metadata = true
 "~/.local/bin/claude-kirill" = "~/dotfiles/home/.local/bin/claude-kirill"
 "~/.local/bin/claude-kirill-mokevnin" = "~/dotfiles/home/.local/bin/claude-kirill-mokevnin"
 "~/.local/bin/codex-kirill" = "~/dotfiles/home/.local/bin/codex-kirill"
+# The global agent instructions, one file for every account: the claude-kirill*
+# wrappers move CLAUDE_CONFIG_DIR, and each directory needs its own link.
+"~/.claude/CLAUDE.md" = "~/dotfiles/home/.claude/CLAUDE.md"
+"~/.claude-kirill/CLAUDE.md" = "~/dotfiles/home/.claude/CLAUDE.md"
+"~/.claude-kirill-mokevnin/CLAUDE.md" = "~/dotfiles/home/.claude/CLAUDE.md"
 "~/.config/nvim" = "~/dotfiles/home/.config/nvim"
 "~/.gitconfig" = "~/dotfiles/home/.gitconfig"
 "~/.config/git/allowed_signers" = "~/dotfiles/home/.config/git/allowed_signers"

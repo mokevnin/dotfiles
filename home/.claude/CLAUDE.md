@@ -1,0 +1,4 @@
+# The user's machine
+
+- Clones of other people's open-source projects live in `~/projects/oss/<name>`. If such a project is not there yet, clone it there, not into a temporary folder or the session's working directory. Before a push check `git remote -v`: which remote is the upstream and which is the fork differs from clone to clone.
+- The everyday `gh` and `git` logins have narrow permissions on purpose. Admin access goes through fnox and Touch ID: `fnox exec -P admin -- gh ...` for GitHub, `fnox exec -P aws-admin -- aws ...` for AWS. Use it when a task runs out of permissions (403, `AccessDenied`), and only for the command that needs it. Before running it, say what you are running and why: the user will see a Touch ID prompt. A refused Touch ID means "no": stop and ask. The profiles are described in `~/.config/fnox/config.toml`.
