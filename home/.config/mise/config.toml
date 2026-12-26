@@ -284,9 +284,6 @@ _.path = ["~/.local/libexec/gh-owner"]
 "~/.claude/settings.shared.json" = "~/dotfiles/home/.claude/settings.shared.json"
 "~/.codex/AGENTS.md" = "~/dotfiles/home/.claude/CLAUDE.md"
 "~/.codex-kirill/AGENTS.md" = "~/dotfiles/home/.claude/CLAUDE.md"
-# Codex keeps its own approvals in default.rules; these are the ones both accounts share.
-"~/.codex/rules/git.rules" = "~/dotfiles/home/.codex/rules/git.rules"
-"~/.codex-kirill/rules/git.rules" = "~/dotfiles/home/.codex/rules/git.rules"
 "~/.local/bin/git-credential-github-owner" = "~/dotfiles/home/.local/bin/git-credential-github-owner"
 "~/.local/libexec/gh-owner/gh" = "~/dotfiles/home/.local/libexec/gh-owner/gh"
 "~/.local/bin/yc-admin" = "~/dotfiles/home/.local/bin/yc-admin"

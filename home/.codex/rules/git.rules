@@ -1,2 +1,0 @@
-# Everyday git does not work inside the sandbox, where .git is read-only.
-prefix_rule(pattern=["git", ["add", "commit", "fetch", "pull", "push"]], decision="allow")
