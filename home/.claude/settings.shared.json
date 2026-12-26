@@ -1,0 +1,30 @@
+{
+  "language": "Russian",
+  "editorMode": "vim",
+  "statusLine": {
+    "type": "command",
+    "command": "~/.claude/statusline.sh",
+    "padding": 0
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/bin/sh -c 'rex __internal session-start --agent claude --feature-session-naming=false 2>/dev/null || true'",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  },
+  "autoMode": {
+    "soft_deny": [
+      "$defaults",
+      "Bash(glab repo delete:*)",
+      "Bash(ghorg reclone:*)",
+      "Bash(psql * -c drop*)"
+    ]
+  }
+}

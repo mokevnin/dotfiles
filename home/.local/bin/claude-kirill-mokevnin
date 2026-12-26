@@ -2,4 +2,5 @@
 export CLAUDE_CONFIG_DIR="$HOME/.claude-kirill-mokevnin"
 # An agent may run commands in a PTY, where mise would wait for an answer.
 export MISE_PROMPT=0
-exec claude "$@"
+# What every account shares; the rest is in the settings.json of the account.
+exec claude --settings "$HOME/.claude/settings.shared.json" "$@"

@@ -278,6 +278,10 @@ _.path = ["~/.local/libexec/gh-owner"]
 "~/.claude/CLAUDE.md" = "~/dotfiles/home/.claude/CLAUDE.md"
 "~/.claude-kirill/CLAUDE.md" = "~/dotfiles/home/.claude/CLAUDE.md"
 "~/.claude-kirill-mokevnin/CLAUDE.md" = "~/dotfiles/home/.claude/CLAUDE.md"
+# The status line and the settings the wrappers pass to every account. The main
+# account keeps its own copy of the settings in ~/.claude/settings.json.
+"~/.claude/statusline.sh" = "~/dotfiles/home/.claude/statusline.sh"
+"~/.claude/settings.shared.json" = "~/dotfiles/home/.claude/settings.shared.json"
 "~/.codex/AGENTS.md" = "~/dotfiles/home/.claude/CLAUDE.md"
 "~/.codex-kirill/AGENTS.md" = "~/dotfiles/home/.claude/CLAUDE.md"
 # Codex keeps its own approvals in default.rules; these are the ones both accounts share.
@@ -302,6 +306,7 @@ _.path = ["~/.local/libexec/gh-owner"]
 # activate` lives in rc.zsh too, which is why there is no
 # [bootstrap.mise_shell_activate] block.
 "~/.config/zsh/rc.zsh" = "~/dotfiles/home/.config/zsh/rc.zsh"
+"~/.zshenv" = "~/dotfiles/home/.zshenv"
 "~/.zshrc/rc" = { line = 'source ~/.config/zsh/rc.zsh' }
 # The four tools misecompsync's built-in registry does not cover. Not an XDG
 # path: the override is read through the dirs crate, which on macOS means

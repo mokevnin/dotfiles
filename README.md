@@ -174,6 +174,7 @@ repo lint calls.
 [`rc.zsh`](home/.config/zsh/rc.zsh), where the whole config lives, ordering included.
 mise creates `.zshrc` itself when it is missing, so nothing has to put one on a
 fresh machine: zsh is already the macOS default.
+[`.zshenv`](home/.zshenv) holds the one option that scripts and agents need too.
 
 There is no oh-my-zsh framework here, but its plugins are still used. `git`,
 `vi-mode` and `eza` are ordinary zsh scripts and get sourced straight out of the
