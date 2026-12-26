@@ -25,10 +25,6 @@ return {
         input = {
           keys = {
             ["/"] = false,
-            --   ["i"] = {
-            --     "confirm",
-            --     mode = { "n", "i" },
-            --   },
           },
         },
         list = {
@@ -37,15 +33,9 @@ return {
           },
         },
       },
-      layout = {
-        -- hidden = { "input" },
-      },
       sources = {
         explorer = {
-          -- finder = "files",
           follow_file = false,
-          -- supports_live = false,
-          -- follow_file = false,
         },
       },
     }, opts.picker or {})
@@ -55,10 +45,6 @@ return {
     opts.picker.sources.files = vim.tbl_deep_extend("force", {
       exclude = { "*.rbi" },
     }, opts.picker.sources.files or {})
-
-    -- opts.picker.sources.explorer = vim.tbl_deep_extend("force", {
-    --   exclude = { "*.rbi" },
-    -- }, opts.picker.sources.explorer or {})
 
     opts.picker.sources["alternate_files"] = opts.picker.sources["alternate_files"]
       or {

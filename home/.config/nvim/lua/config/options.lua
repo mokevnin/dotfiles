@@ -7,13 +7,7 @@ vim.o.langmap = require("config.layout").langmap()
 
 vim.o.relativenumber = false
 vim.g.autoformat = false
--- vim.o.spell = false
 vim.o.spelllang = "ru_ru,en_us"
--- vim.o.linebreak = true
-
--- vim.g.root_spec = { "cwd" }
-
--- vim.o.smartindent = false
 
 vim.g.snacks_animate = false
 

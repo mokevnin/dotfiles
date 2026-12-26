@@ -1,9 +1,5 @@
 return {
-  -- disable trouble
-  -- { "folke/flash.nvim", enabled = false },
-  -- {
   { "folke/noice.nvim", enabled = false },
-  -- { "folke/mini.ai", enabled = false },
   { "folke/flash.nvim", enabled = false },
 
   -- Ниже -- плагины, у которых upstream давно не двигается, а живой замены нет.
