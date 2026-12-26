@@ -578,9 +578,9 @@ hint = "Run mise bootstrap --only dotfiles from ~/dotfiles and check ~/.config/g
 [doctor.checks.shell-secrets]
 description = "~/.config/zsh/local.zsh holds the exports that cannot be tracked"
 run = '[ -f "$HOME/.config/zsh/local.zsh" ]'
-hint = "Put CODEX_GITHUB_PERSONAL_ACCESS_TOKEN and YANDEX_TRACKER_MCP_TOKEN there, out of 1Password."
+hint = "Put YANDEX_TRACKER_MCP_TOKEN there, out of 1Password."
 
-[doctor.checks.npm-tokens]
-description = "~/.npmrc carries the npmjs and npm.pkg.github.com tokens"
-run = 'grep -q _authToken "$HOME/.npmrc"'
-hint = "Copy the tokens out of 1Password into ~/.npmrc."
+[doctor.checks.npm-token]
+description = "~/.npmrc carries the npmjs token"
+run = 'grep -q "^//registry.npmjs.org/:_authToken=" "$HOME/.npmrc"'
+hint = "Copy the token out of 1Password into ~/.npmrc."

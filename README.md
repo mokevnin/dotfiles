@@ -102,11 +102,10 @@ their own:
 - the login of `glab`, after the `gitlab-admin` token below is in place:
   `fnox exec -P gitlab-admin -- ~/dotfiles/home/.config/fnox/glab-everyday.sh`
 - logins: claude, codex
-- tokens: `~/.npmrc` (npmjs + npm.pkg.github.com), plus
-  `CODEX_GITHUB_PERSONAL_ACCESS_TOKEN` and `YANDEX_TRACKER_MCP_TOKEN` in
+- tokens: `~/.npmrc` (npmjs), plus `YANDEX_TRACKER_MCP_TOKEN` in
   `~/.config/zsh/local.zsh` — the one shell file that is deliberately untracked,
   sourced last by `rc.zsh`. This repo is public, so nothing secret can live in
-  it; `local.zsh` is where those exports go instead
+  it; `local.zsh` is where such exports go instead
 - admin access, which `fnox` keeps in the Keychain behind Touch ID. The profiles
   are declared in `~/.config/fnox/config.toml`, the values are the hand-made
   part: `fnox set NAME --global -P PROFILE` asks for one. The everyday logins next
