@@ -267,11 +267,14 @@ homebrew_metadata = true
 "~/.local/bin/claude-kirill" = "~/dotfiles/home/.local/bin/claude-kirill"
 "~/.local/bin/claude-kirill-mokevnin" = "~/dotfiles/home/.local/bin/claude-kirill-mokevnin"
 "~/.local/bin/codex-kirill" = "~/dotfiles/home/.local/bin/codex-kirill"
-# The global agent instructions, one file for every account: the claude-kirill*
-# wrappers move CLAUDE_CONFIG_DIR, and each directory needs its own link.
+# The global agent instructions, one file for every account of Claude and Codex:
+# the wrappers move CLAUDE_CONFIG_DIR and CODEX_HOME, and each directory needs
+# its own link. Codex reads the same text under the name AGENTS.md.
 "~/.claude/CLAUDE.md" = "~/dotfiles/home/.claude/CLAUDE.md"
 "~/.claude-kirill/CLAUDE.md" = "~/dotfiles/home/.claude/CLAUDE.md"
 "~/.claude-kirill-mokevnin/CLAUDE.md" = "~/dotfiles/home/.claude/CLAUDE.md"
+"~/.codex/AGENTS.md" = "~/dotfiles/home/.claude/CLAUDE.md"
+"~/.codex-kirill/AGENTS.md" = "~/dotfiles/home/.claude/CLAUDE.md"
 "~/.config/fnox/config.toml" = "~/dotfiles/home/.config/fnox/config.toml"
 "~/.config/fnox/store-aws-key.sh" = "~/dotfiles/home/.config/fnox/store-aws-key.sh"
 "~/.config/nvim" = "~/dotfiles/home/.config/nvim"
