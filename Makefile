@@ -7,11 +7,12 @@
 
 # On a fresh mac Homebrew's prefix is not on PATH — the installer only prints
 # the shellenv line, it never writes it anywhere — and every recipe line below
-# is a separate shell that inherits make's environment. Without this both `brew`
-# and the `mise` it installs are unresolvable. The prefix is derived from the
-# arch rather than probed, because at parse time brew does not exist yet.
+# is a separate shell that inherits make's environment. Without this `brew` is
+# unresolvable. The prefix is derived from the arch rather than probed, because
+# at parse time brew does not exist yet. ~/.local/bin is where mise goes, and a
+# new machine does not have it on PATH either.
 BREW_PREFIX := $(shell [ "$$(uname -m)" = arm64 ] && echo /opt/homebrew || echo /usr/local)
-export PATH := $(BREW_PREFIX)/bin:$(PATH)
+export PATH := $(HOME)/.local/bin:$(BREW_PREFIX)/bin:$(PATH)
 
 install: mise
 	mise bootstrap --yes
@@ -24,5 +25,8 @@ brew:
 	@command -v brew >/dev/null 2>&1 || \
 	  NONINTERACTIVE=1 /bin/bash -c "$$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
 
+# The official binary: it updates itself, the one from Homebrew cannot. The
+# release age is zero to match [settings.self_update] in mise.toml — the default
+# of a day could pick a release older than min_version there.
 mise: brew
-	brew install mise
+	curl -fsSL https://mise.run | MISE_SELF_UPDATE_MINIMUM_RELEASE_AGE=0s MISE_INSTALL_HELP=0 sh

@@ -48,7 +48,7 @@ export GITHUB_TOKEN=…   # from step 2
 make install
 ```
 
-`make install` = install Homebrew, install mise with it, and run `mise bootstrap
+`make install` = install Homebrew, install mise, and run `mise bootstrap
 --yes`. Nothing has to be on the machine beforehand. Run it **from
 `~/dotfiles`** — why, is explained below in "What lives where". The `--yes` flag
 is also what keeps mise from asking whether you trust the config.
@@ -58,7 +58,7 @@ What happens, in order:
 | | |
 |---|---|
 | `brew` target | installs Homebrew if it is missing — **asks for a password** |
-| `mise` target | `brew install mise` |
+| `mise` target | the official binary from [mise.run](https://mise.run), into `~/.local/bin`. It updates itself once a day, see `[settings.self_update]` |
 | `pre-packages` hook | the same Homebrew installer, for the case where bootstrap is run without the Makefile. Here brew already exists, so it does nothing |
 | `[bootstrap.packages]` | brew formulae and casks, GUI apps included. `pkg` casks (`zoom`, `nordvpn`, `session-manager-plugin`) go through `installer(8)` and **ask for a password** |
 | `[bootstrap.directories]` | creates `~/Downloads/Screenshots`, the folder the screenshot preference below points at. macOS does not create it, and a screenshot taken into a missing folder goes nowhere |
@@ -135,7 +135,7 @@ mise bootstrap --dry-run     # see what would change
 mise bootstrap status        # state of every declarative part
 mise bootstrap --only tools  # apply just one part
 mise upgrade                 # update the [tools] half only
-mise run upgrade             # update everything: the tools and the brew side
+mise run upgrade             # update everything: mise, the tools and the brew side
 mise run clean               # drop global caches, unused versions and old logs
 mise run lint                # repo linters from .mise.toml (run it inside this repo)
 mise run setup               # git hooks from hk.pkl: pre-push runs the same lint
@@ -146,7 +146,7 @@ mise doctor project          # check the logins, keys and tokens done by hand
 ```
 
 The Makefile exists for exactly two things: installing Homebrew and installing
-mise with it — the only pieces that cannot install themselves. Everything else
+mise — the only pieces that cannot install themselves. Everything else
 is a mise command.
 
 Task output uses the `prefix` style and is saved for `mise tasks log <task>`.
@@ -157,7 +157,8 @@ last 20 runs per task for each project.
 
 `mise upgrade` is only half an update: it walks `[tools]` and stops there, and
 `[bootstrap.packages]` describes the machine at bootstrap time rather than
-tracking it afterwards. `mise run upgrade` is the one that updates both halves.
+tracking it afterwards. `mise run upgrade` is the one that updates both halves,
+and mise itself.
 
 For the brew half it calls `brew upgrade` rather than
 `mise bootstrap packages upgrade`. With `homebrew_metadata = true` in
@@ -224,7 +225,7 @@ directories on `fpath` before `compinit`: the one misecompsync writes and
 | `[bootstrap.user]` | Login shell |
 | `[bootstrap.hooks.pre-packages]` | Installs Homebrew on macOS before the `brew:` packages |
 | `[doctor.checks.*]` | Probes for the accounts the repo cannot install — run by `mise doctor project` |
-| `[tasks.upgrade]` | Updates both halves of the machine — `mise upgrade` for `[tools]`, `brew upgrade` for everything Homebrew owns |
+| `[tasks.upgrade]` | Updates mise and both halves of the machine — `mise upgrade` for `[tools]`, `brew upgrade` for everything Homebrew owns |
 | `[tasks.lint]` in `.mise.toml` | `arbitre`, the neovim lint, `taplo`, `typos` and `betterleaks`, run in parallel — the same task locally and in CI. Project-level on purpose: a task in this file would be global |
 | `[settings.skills]` | Where the skills of the global tools and mise's own are linked: `~/.agents`, `~/.claude` and the config directory of each `claude-kirill*` account. `mise run upgrade` keeps the links current |
 | `[skills]` in `.mise.toml` | The agent skills from mattpocock/skills: fetched by `mise install`, linked into `.agents/skills` and `.claude/skills`, untracked |

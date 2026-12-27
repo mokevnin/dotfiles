@@ -15,7 +15,9 @@ export PATH="$HOME/.local/bin:$PATH:$HOME/.local/share/mise/shims"
 # pinned in [tools].
 [ -x /opt/homebrew/bin/brew ] && eval "$(/opt/homebrew/bin/brew shellenv)"
 
-eval "$(mise activate zsh)"
+# By path: activate writes the path it was called by into the mise function and
+# the hooks, and brew shellenv above has just put its own bin first.
+eval "$("$HOME/.local/bin/mise" activate zsh)"
 
 # Completions. Almost nothing here ships a completion file — each tool prints
 # one from a subcommand instead, and the flag differs per tool. misecompsync

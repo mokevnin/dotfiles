@@ -8,7 +8,7 @@
 # (over https — there are no ssh keys on a new machine yet; run bootstrap from ~/dotfiles)
 # Already cloned:  mise bootstrap --yes
 
-min_version = "2026.12.16"
+min_version = "2026.12.19"
 
 [settings]
 idiomatic_version_file_enable_tools = []
@@ -51,6 +51,14 @@ dotfiles.default_mode = "symlink"
 # For `mise daemons`: projects are moving their dev services off
 # process-compose onto [daemons], which is still experimental.
 experimental = true
+
+# mise is the official binary in ~/.local/bin, which updates itself: before an
+# interactive command, once a day. No cooling for mise alone: the release is
+# verified by its signature, and waiting a day would put it behind Homebrew,
+# which usually has a release within hours. CI and agents never trigger this.
+[settings.self_update]
+auto = "1d"
+minimum_release_age = "0s"
 
 [settings.ruby]
 compile = false
@@ -223,9 +231,7 @@ homebrew_metadata = true
 # Only what the whole machine uses: a package one project needs (a database, a
 # library) is declared in the mise.toml of that project.
 [bootstrap.packages]
-# mise's own build has self-update disabled ("update mise the same way you
-# installed it"), and that way is brew — so brew is what moves it.
-"brew:mise" = "latest"
+# mise is not here on purpose: it comes from mise.run, see [settings.self_update].
 "brew:wget" = "latest"
 "brew:git" = "latest"                     # newer than the one of the Command Line Tools
 "brew:bash" = "latest"                    # macOS stopped at 3.2
@@ -278,9 +284,11 @@ _.path = ["~/.local/libexec/gh-owner"]
 "~/.claude-kirill/CLAUDE.md" = "~/dotfiles/home/.claude/CLAUDE.md"
 "~/.claude-kirill-mokevnin/CLAUDE.md" = "~/dotfiles/home/.claude/CLAUDE.md"
 # The status line and the settings the wrappers pass to every account. The main
-# account keeps its own copy of the settings in ~/.claude/settings.json.
+# account has no wrapper, so there the same keys are merged into the file Claude
+# writes itself; prune takes a key out again once it is gone from the source.
 "~/.claude/statusline.sh" = "~/dotfiles/home/.claude/statusline.sh"
 "~/.claude/settings.shared.json" = "~/dotfiles/home/.claude/settings.shared.json"
+"~/.claude/settings.json/shared" = { source = "~/dotfiles/home/.claude/settings.shared.json", merge = true, prune = true }
 "~/.codex/AGENTS.md" = "~/dotfiles/home/.claude/CLAUDE.md"
 "~/.codex-kirill/AGENTS.md" = "~/dotfiles/home/.claude/CLAUDE.md"
 "~/.local/bin/git-credential-github-owner" = "~/dotfiles/home/.local/bin/git-credential-github-owner"
@@ -365,8 +373,15 @@ mode = "0755"
 # unchanged"). So brew is the only thing that upgrades the brew side, and this
 # task calls it directly.
 [tasks.upgrade]
-description = "update the mise tools and everything Homebrew installed"
+description = "update mise, its tools and everything Homebrew installed"
 run = [
+  # First, so that the steps below already run on the new version.
+  "mise self-update --yes || echo 'mise self-update failed, continuing'",
+  # With aqua.baked_registry = false, mise compiles the fetched registry into a
+  # cache that a newer mise may fail to decode even when the format directory
+  # stays the same — after the move to 2026.9.16 every aqua tool went missing.
+  # The sources stay, so the next lookup recompiles locally.
+  "rm -rf \"$(mise cache path)/aqua-registry/compiled\"",
   # --global: only the tools declared here, whatever project the task runs from.
   "mise upgrade --global",
   # The agent skills of the dotfiles repo, declared in its .mise.toml; a
@@ -416,11 +431,6 @@ run = [
   (: </dev/tty) 2>/dev/null || export SUDO_ASKPASS="$HOME/.config/mise/sudo-askpass"
   brew upgrade -y
   ''',
-  # With aqua.baked_registry = false, mise compiles the fetched registry into a
-  # cache that a newer mise may fail to decode even when the format directory
-  # (v9) stays the same — after brew moved mise to 2026.9.16 every aqua tool
-  # went missing. The sources stay, so the next lookup recompiles locally.
-  "rm -rf \"$(mise cache path)/aqua-registry/compiled\"",
 ]
 
 # Everything global that can be thrown away and rebuilt on demand; what is inside
