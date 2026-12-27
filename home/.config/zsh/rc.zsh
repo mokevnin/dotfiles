@@ -19,17 +19,14 @@ export PATH="$HOME/.local/bin:$PATH:$HOME/.local/share/mise/shims"
 # the hooks, and brew shellenv above has just put its own bin first.
 eval "$("$HOME/.local/bin/mise" activate zsh)"
 
-# Completions. Almost nothing here ships a completion file — each tool prints
-# one from a subcommand instead, and the flag differs per tool. misecompsync
-# knows those flags for 130-odd tools and writes the files; the mise hooks that
-# call it are in the mise config, and the three tools it does not know about are in
-# mise-completions-sync/registry.toml. Nothing is generated at startup — these are two
-# directories of finished files, and they only have to be on fpath before
-# compinit reads it. The second one is where `mise completion zsh --install`
-# puts mise's own, kept apart so that `misecompsync clean` cannot reach it.
+# Completions. mise registers those of its tools by itself, once compdef exists;
+# the few it does not know are in [completions] of its config. What is left are
+# files, which only have to be on fpath before compinit reads it: mise's own
+# (`mise completion zsh --install`) and those hyperfine and zoxide ship.
 fpath=(
-  "$HOME/.local/share/mise-completions/zsh"
   "$HOME/.local/share/zsh/site-functions"
+  "$HOME"/.local/share/mise/installs/hyperfine/latest/*/autocomplete(N)
+  "$HOME"/.local/share/mise/installs/zoxide/latest/completions(N)
   $fpath
 )
 

@@ -193,26 +193,11 @@ The tradeoff is that `plugins/<name>/<name>.plugin.zsh` is an internal path
 rather than a promised interface, and `[bootstrap.repos]` tracks `master`. If an
 upstream change ever breaks a plugin, pin `ref` to a tag.
 
-Completions are generated, not tracked. Almost none of the tools in `[tools]`
-ship a completion file — each prints one from a subcommand, and the flag differs
-per tool. [mise-completions-sync](https://github.com/alltuner/mise-completions-sync)
-keeps the table of those flags for 130-odd tools, which is a table this repo then
-does not have to keep; it is declared in `[tools]` like everything else and
-called from two hooks in `mise.toml`. `postinstall` runs after every
-`mise install` or `mise upgrade` and regenerates only what changed;
-`[bootstrap.hooks.post-tools]` does the full pass on a fresh machine, at the
-first moment the tool itself exists, and installs mise's own `_mise` alongside.
-
-The three tools its registry does not know about — `docker-cli`,
-`sentry-cli`, `taplo` — are in [`registry.toml`](home/Library/Application%20Support/mise-completions-sync/registry.toml),
-which is merged on top of the built-in one. Note that the override is read
-through the `dirs` crate, so on macOS it belongs in `~/Library/Application
-Support`, not the `~/.local/share` path the upstream README names.
-
-`rc.zsh` itself generates nothing at startup. It puts the two finished
-directories on `fpath` before `compinit`: the one misecompsync writes and
-`~/.local/share/zsh/site-functions`, where `mise completion zsh --install` puts
-`_mise`. They are kept apart so `misecompsync clean` cannot reach the latter.
+Completions come from mise: in an activated shell it registers those of its tools
+and asks the version active in the current directory for the script on the first
+Tab. The tools its registry does not cover are in `[completions]` of the config;
+`hyperfine` and `zoxide` ship theirs as files, which `rc.zsh` puts on `fpath`
+next to mise's own `_mise`. Nothing is generated at startup or after an upgrade.
 
 ## What lives where
 

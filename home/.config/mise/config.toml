@@ -177,11 +177,6 @@ watchexec = "latest"            # runs a command on file changes
 xh = "latest"                   # replaces httpie
 yq = "latest"
 zoxide = "latest"               # smart cd
-# Generates the shell completions for everything above. Almost none of these
-# tools ship a completion file — each prints one from a subcommand, with a
-# different flag per tool — and this carries the table of those flags so that
-# this repo does not have to. See "The shell" in the README.
-"github:alltuner/mise-completions-sync" = "latest"
 # Google's own launcher: it downloads gwscli from dl.google.com on the first run
 # and looks for a newer one once a day, so the version here is of the launcher.
 # allow_low_downloads: npm has had it only since December 2026, too new for the
@@ -197,19 +192,20 @@ aws-cli = { version = "latest", symlink_bins = "true" }
 yt-dlp = { version = "latest", rename_exe = "yt-dlp" }
 "github:jdx/fnox" = { version = "1.55.0", asset_pattern = "fnox-touch-id-aarch64-apple-darwin.zip", strip_components = "0", bin_path = "Fnox.app/Contents/MacOS" }
 
-# Completions are generated, not tracked. postinstall covers the day-to-day —
-# it runs once per `mise install`/`upgrade` batch, not once per tool, and
-# --new-only limits the work to what actually changed. On a fresh machine
-# misecompsync is installed by [tools] above, so post-tools is the first moment
-# it exists: that run is the full one, and it is also where mise's own _mise
-# comes from. `|| true` because --install refuses to replace a file it did not
-# write, and a completion file is not worth failing a bootstrap over.
-[hooks]
-postinstall = "misecompsync --shell zsh --new-only"
+# Completions. mise registers them itself in an activated shell, for the version
+# active in the current directory. Its registry covers most of the tools above;
+# the ones it misses are declared here. hyperfine and zoxide ship theirs as files,
+# which rc.zsh puts on fpath.
+[completions]
+fnox = { run = "fnox completion {shell}", shells = ["bash", "zsh", "fish"] }
+just = { run = "just --completions {shell}", shells = ["bash", "zsh", "fish"] }
 
+# mise's own completion is a file, and the installer from mise.run writes none.
+# `|| true` because --install refuses to replace a file it did not write, and a
+# completion file is not worth failing a bootstrap over.
 [bootstrap.hooks.post-tools]
-description = "Generate zsh completions for mise and the tools"
-run = "mise completion zsh --install || true; misecompsync --shell zsh"
+description = "Install the zsh completion of mise itself"
+run = "mise completion zsh --install || true"
 
 # mise cannot install Homebrew itself, and it installs brew:/brew-cask: through
 # brew — so brew has to show up before the packages. NONINTERACTIVE=1 keeps the
@@ -312,10 +308,6 @@ _.path = ["~/.local/libexec/gh-owner"]
 "~/.config/zsh/rc.zsh" = "~/dotfiles/home/.config/zsh/rc.zsh"
 "~/.zshenv" = "~/dotfiles/home/.zshenv"
 "~/.zshrc/rc" = { line = 'source ~/.config/zsh/rc.zsh' }
-# The three tools misecompsync's built-in registry does not cover. Not an XDG
-# path: the override is read through the dirs crate, which on macOS means
-# ~/Library/Application Support rather than the ~/.local/share the README names.
-"~/Library/Application Support/mise-completions-sync/registry.toml" = "~/dotfiles/home/Library/Application Support/mise-completions-sync/registry.toml"
 
 # The background half of auto_update on claude-code and codex above: a
 # LaunchAgent checks them hourly, so a launch never waits for a download.
@@ -396,7 +388,7 @@ run = [
   # mise yet and are listed as not checked). A report, not a gate: a pin is held
   # on purpose and the brew steps below must still run. -C ~ so that only this
   # config is checked, not the project the task happens to run from.
-  "mise -C ~ audit || echo 'mise audit found advisories, see above'",
+  "mise -C ~ audit --inactive || echo 'mise audit found advisories, see above'",
   # The pitchfork supervisor behind `mise daemons` keeps running the binary it
   # was started from, so after an upgrade every pitchfork call warns that the
   # CLI and the supervisor differ. Restart it only when its version is not the
