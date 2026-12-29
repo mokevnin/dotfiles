@@ -18,5 +18,17 @@
         ]
       }
     ]
+  },
+  "permissions": {
+    "ask": [
+      "Bash(fnox *)",
+      "Bash(yc-admin *)",
+      "Bash(~/.local/bin/yc-admin *)"
+    ],
+    "deny": [
+      "Read(~/.ssh/**)",
+      "Read(~/.aws/**)",
+      "Read(~/.npmrc)"
+    ]
   }
 }

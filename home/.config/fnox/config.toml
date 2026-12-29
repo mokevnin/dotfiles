@@ -1,6 +1,10 @@
 # Admin access lives here, behind Touch ID: fnox exec -P admin -- gh ...
 # This file is public: it names Keychain items, the values stay in the Keychain.
 
+# A value that a command prints comes out as [REDACTED] when the output is piped, as
+# an agent's is.
+redact_exec = true
+
 # When each secret was read, never the value: fnox audit.
 [audit]
 enabled = true

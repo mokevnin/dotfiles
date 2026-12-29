@@ -8,7 +8,8 @@
 # the token in YC_IAM_TOKEN and a Docker config that may push to cr.yandex.
 set -eu
 if [ -z "${YC_ADMIN_KEY_FILE:-}" ]; then
-  exec fnox exec -P yandex-admin -- "$0" "$@"
+  # By name, not "$0": the Touch ID window has room for the start of the command only.
+  exec fnox exec -P yandex-admin -- yc-admin "$@"
 fi
 umask 077
 home=$(mktemp -d)
