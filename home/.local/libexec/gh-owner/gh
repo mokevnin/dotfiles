@@ -42,7 +42,7 @@ owner=${owner#github.com/}
 if [ -z "$owner" ]; then
   owner=$(git remote get-url origin 2>/dev/null | sed -nE 's#^.*github\.com[:/]+([^/]+)/.*$#\1#p')
 fi
-owner=$(printf %s "${owner%%/*}" | tr 'A-Z' 'a-z')
+owner=$(printf %s "${owner%%/*}" | tr '[:upper:]' '[:lower:]')
 leases=$HOME/.config/fnox/leases.toml
 # From / so that no project's fnox.toml takes part; the shims are for GUI apps.
 fnox() { (cd / && PATH="$PATH:$HOME/.local/share/mise/shims" command fnox "$@"); }
