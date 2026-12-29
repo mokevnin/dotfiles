@@ -6,8 +6,7 @@ type = "keychain"
 service = "fnox-admin"
 touch_id = true
 
-# For what is not a secret but does not belong in a public repo either. Read
-# without Touch ID, so a command that needs both still asks once.
+# For what is not a secret but does not belong in a public repo either.
 [providers.keychain]
 type = "keychain"
 service = "fnox-admin-ids"
@@ -35,7 +34,7 @@ YC_ADMIN_KEY_FILE = { provider = "touchid", value = "yandex-admin", env = "exec"
 NPM_CONFIG_USERCONFIG = { provider = "touchid", value = "npm-publish", env = "exec", as_file = true, if_missing = "error" }
 
 # The everyday GitHub tokens, one per owner: a fine-grained token cannot span two
-# of them. No Touch ID, and env = false keeps them out of `fnox exec`.
+# of them. env = false keeps them out of `fnox exec`.
 [providers.github]
 type = "keychain"
 service = "fnox-github"
