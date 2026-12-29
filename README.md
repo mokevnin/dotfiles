@@ -95,6 +95,11 @@ their own:
   and Pull requests to write and Actions to read. `git` and `gh` pick the token by
   the owner of the repository; an owner without one, and a repository its token
   was not given, are reached with `fnox exec -P admin -- git ...` and Touch ID
+- the short-lived GitHub tokens, for the owners in `~/.config/fnox/leases.toml`: each
+  has a GitHub App of its own with the device flow on, installed on chosen
+  repositories. `fnox set LEASE_CACHE_KEY` with `-c ~/.config/fnox/leases.toml` takes
+  the secret half of a new `age-keygen -pq=false` key, its public half goes to
+  `recipients`, and `fnox -c ~/.config/fnox/leases.toml lease create OWNER` logs in
 - the login `gh` falls back to outside a repository:
   `fnox get MOKEVNIN -P github | gh auth login --with-token`. Not through the
   browser: that token is broader than needed

@@ -1,0 +1,22 @@
+# Short-lived GitHub tokens, one lease per owner. A file of its own, not a part of
+# config.toml: `fnox exec` hands every lease it knows to the command, and the admin
+# profiles must not get these. ~/.local/bin/github-owner-token reads it.
+# The first login, and one after the lease was not used for half a year:
+#   fnox -c ~/.config/fnox/leases.toml lease create getsphericon
+
+# fnox keeps the current token in a file, encrypted when the default provider can.
+default_provider = "lease-cache"
+
+[providers.lease-cache]
+type = "age"
+recipients = ["age15pzrp2n3cqk3hhe88gzrfj08jfhc0ss3rwwnypynskxcvqlanvvqdxpk05"]
+identity = { provider = "github", value = "lease-cache" }
+
+[secrets]
+LEASE_CACHE_KEY = { provider = "github", value = "lease-cache", env = false, if_missing = "error" }
+
+[leases.getsphericon]
+type = "github-oauth"
+client_id = "Iv23li8Hw864ExsTMJ0G"
+env_var = "GH_TOKEN"
+duration = "8h"

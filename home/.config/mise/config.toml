@@ -288,6 +288,7 @@ _.path = ["~/.local/libexec/gh-owner"]
 "~/.codex/AGENTS.md" = "~/dotfiles/home/.claude/CLAUDE.md"
 "~/.codex-kirill/AGENTS.md" = "~/dotfiles/home/.claude/CLAUDE.md"
 "~/.local/bin/git-credential-github-owner" = "~/dotfiles/home/.local/bin/git-credential-github-owner"
+"~/.local/bin/github-owner-token" = "~/dotfiles/home/.local/bin/github-owner-token"
 "~/.local/libexec/gh-owner/gh" = "~/dotfiles/home/.local/libexec/gh-owner/gh"
 "~/.local/bin/yc-admin" = "~/dotfiles/home/.local/bin/yc-admin"
 "~/.local/bin/git-ssh-sign" = "~/dotfiles/home/.local/bin/git-ssh-sign"
@@ -296,6 +297,7 @@ _.path = ["~/.local/libexec/gh-owner"]
 "~/.ssh/enclave.conf" = "~/dotfiles/home/.ssh/enclave.conf"
 "~/.ssh/config/enclave" = { line = "Include ~/.ssh/enclave.conf" }
 "~/.config/fnox/config.toml" = "~/dotfiles/home/.config/fnox/config.toml"
+"~/.config/fnox/leases.toml" = "~/dotfiles/home/.config/fnox/leases.toml"
 "~/.config/fnox/store-aws-key.sh" = "~/dotfiles/home/.config/fnox/store-aws-key.sh"
 "~/.config/nvim" = "~/dotfiles/home/.config/nvim"
 "~/.gitconfig" = "~/dotfiles/home/.gitconfig"

@@ -42,8 +42,6 @@ owner=${owner#github.com/}
 if [ -z "$owner" ]; then
   owner=$(git remote get-url origin 2>/dev/null | sed -nE 's#^.*github\.com[:/]+([^/]+)/.*$#\1#p')
 fi
-name=$(printf %s "${owner%%/*}" | tr 'a-z-' 'A-Z_')
-case "$name" in '' | *[!A-Z0-9_]*) exec "$real" "$@" ;; esac
-token=$(cd / && PATH="$PATH:$HOME/.local/share/mise/shims" fnox get "$name" -P github 2>/dev/null) || token=''
+token=$("$HOME/.local/bin/github-owner-token" "${owner%%/*}") || token=''
 [ -z "$token" ] || export GH_TOKEN="$token"
 exec "$real" "$@"
