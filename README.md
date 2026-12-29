@@ -239,9 +239,8 @@ reference to the key; the public half is in `home/.config/git/allowed_signers` a
 ## The ssh key
 
 Every machine has two keys of its own, made inside the Secure Enclave: they cannot
-be copied off the Mac. `id_enclave` signs the commits and asks for nothing, so agents
-sign too. `id_enclave_gitlab` opens GitLab and asks for Touch ID on every use, since an
-SSH key gives all of the account's git access.
+be copied off the Mac. `id_enclave` signs the commits, `id_enclave_gitlab` opens GitLab
+and asks for Touch ID on every use.
 
 ```sh
 sc_auth create-ctk-identity -l ssh -k p-256-ne -t none
