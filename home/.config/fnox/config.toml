@@ -1,6 +1,10 @@
 # Admin access lives here, behind Touch ID: fnox exec -P admin -- gh ...
 # This file is public: it names Keychain items, the values stay in the Keychain.
 
+# When each secret was read, never the value: fnox audit.
+[audit]
+enabled = true
+
 [providers.touchid]
 type = "keychain"
 service = "fnox-admin"
