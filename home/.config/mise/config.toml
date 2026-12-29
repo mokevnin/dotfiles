@@ -291,6 +291,7 @@ _.path = ["~/.local/libexec/gh-owner"]
 "~/.local/libexec/gh-owner/gh" = "~/dotfiles/home/.local/libexec/gh-owner/gh"
 "~/.local/bin/yc-admin" = "~/dotfiles/home/.local/bin/yc-admin"
 "~/.local/bin/git-ssh-sign" = "~/dotfiles/home/.local/bin/git-ssh-sign"
+"~/.local/bin/mcp-gateway-headers" = "~/dotfiles/home/.local/bin/mcp-gateway-headers"
 # One Include line in ~/.ssh/config, which OrbStack edits too.
 "~/.ssh/enclave.conf" = "~/dotfiles/home/.ssh/enclave.conf"
 "~/.ssh/config/enclave" = { line = "Include ~/.ssh/enclave.conf" }

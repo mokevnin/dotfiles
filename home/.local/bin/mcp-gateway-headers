@@ -1,0 +1,8 @@
+#!/bin/sh
+# The headers of the MCP gateways as JSON, from the Keychain (profile "mcp" in
+# ~/.config/fnox/config.toml): headersHelper of Claude Code, http_headers_helper
+# of Codex.
+# From / so that no project's fnox.toml takes part; the shims are for GUI apps.
+key=$(cd / && PATH="$PATH:$HOME/.local/share/mise/shims" fnox get MCP_GATEWAYS -P mcp) || exit 1
+[ -n "$key" ] || exit 1
+printf '{"Authorization":"Api-Key %s"}\n' "$key"

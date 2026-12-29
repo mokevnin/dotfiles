@@ -33,6 +33,15 @@ YC_ADMIN_KEY_FILE = { provider = "touchid", value = "yandex-admin", env = "exec"
 [profiles.npm.secrets]
 NPM_CONFIG_USERCONFIG = { provider = "touchid", value = "npm-publish", env = "exec", as_file = true, if_missing = "error" }
 
+# The key of the MCP gateways. The agents ask ~/.local/bin/mcp-gateway-headers for
+# it when they connect, so no config of theirs holds it.
+[providers.mcp]
+type = "keychain"
+service = "fnox-mcp"
+
+[profiles.mcp.secrets]
+MCP_GATEWAYS = { provider = "mcp", value = "gateways", env = false, if_missing = "error" }
+
 # The everyday GitHub tokens, one per owner: a fine-grained token cannot span two
 # of them. env = false keeps them out of `fnox exec`.
 [providers.github]
