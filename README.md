@@ -99,7 +99,8 @@ their own:
   has a GitHub App of its own with the device flow on, installed on chosen
   repositories. `fnox set LEASE_CACHE_KEY` with `-c ~/.config/fnox/leases.toml` takes
   the secret half of a new `age-keygen -pq=false` key, its public half goes to
-  `recipients`, and `fnox -c ~/.config/fnox/leases.toml lease create OWNER` logs in
+  `recipients`, and `fnox -c ~/.config/fnox/leases.toml lease create OWNER` logs in. Such
+  an owner also needs a section in `.gitconfig`, like the one of `getsphericon`
 - the login `gh` falls back to outside a repository:
   `fnox get MOKEVNIN -P github | gh auth login --with-token`. Not through the
   browser: that token is broader than needed

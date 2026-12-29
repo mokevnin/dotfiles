@@ -33,6 +33,12 @@
 	useHttpPath = true
 	helper =
 	helper = !~/.local/bin/git-credential-github-owner
+# An owner with a short-lived token (~/.config/fnox/leases.toml), served by fnox itself.
+# GH_TOKEN goes first, so `fnox exec -P admin -- git push` pushes with the admin token.
+[credential "https://github.com/getsphericon"]
+	helper =
+	helper = "!f() { [ \"$1\" != get ] || [ -z \"$GH_TOKEN\" ] || printf 'username=x-access-token\\npassword=%s\\n' \"$GH_TOKEN\"; }; f"
+	helper = !PATH=\"$PATH:$HOME/.local/share/mise/shims\" fnox --non-interactive -c ~/.config/fnox/leases.toml git-credential --backend getsphericon
 # gh comes from mise, hence no absolute path
 [credential "https://gist.github.com"]
 	helper =

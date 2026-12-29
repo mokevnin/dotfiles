@@ -1,6 +1,6 @@
 # Short-lived GitHub tokens, one lease per owner. A file of its own, not a part of
 # config.toml: `fnox exec` hands every lease it knows to the command, and the admin
-# profiles must not get these. ~/.local/bin/github-owner-token reads it.
+# profiles must not get these. .gitconfig and libexec/gh-owner/gh read it.
 # The first login, and one after the lease was not used for half a year:
 #   fnox -c ~/.config/fnox/leases.toml lease create getsphericon
 
