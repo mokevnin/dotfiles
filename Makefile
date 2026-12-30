@@ -20,10 +20,11 @@ install: mise
 # The same installer, and the same NONINTERACTIVE=1, as
 # [bootstrap.hooks.pre-packages] in mise.toml — that hook covers the path where
 # bootstrap is run without the Makefile. Whichever runs first wins and the other
-# sees brew and does nothing. It still asks for a sudo password.
+# sees brew and does nothing. NONINTERACTIVE also makes the installer call
+# `sudo -n`, which never asks for a password, so `sudo -v` asks for it first.
 brew:
 	@command -v brew >/dev/null 2>&1 || \
-	  NONINTERACTIVE=1 /bin/bash -c "$$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+	  { sudo -v && NONINTERACTIVE=1 /bin/bash -c "$$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"; }
 
 # The official binary: it updates itself, the one from Homebrew cannot. The
 # release age is zero to match [settings.self_update] in mise.toml — the default
