@@ -61,7 +61,7 @@ What happens, in order:
 | `[bootstrap.repos]` | clones oh-my-zsh — only its plugin files are used |
 | `[dotfiles]` | symlinks the files under `home/` to their places in `$HOME`, and writes the one line of `.zshrc` that sources `rc.zsh` |
 | `[bootstrap.user]` | login shell set to `/bin/zsh`. macOS has shipped zsh as the default since Catalina, so on a stock mac this is already true and nothing happens — the line is here to state it, not to change it |
-| `[bootstrap.macos]` | the preferences that were changed on this machine by hand: Dock on the left and hidden, tap to click, every text substitution off, screenshots into `~/Downloads/Screenshots`. Only these — anything still at the macOS default is deliberately not declared. Neither Dock nor Finder is restarted, so `killall Dock` afterwards |
+| `[bootstrap.settings.macos]` | the preferences that were changed on this machine by hand: Dock on the left and hidden, tap to click, dragging with three fingers, Caps Lock as Control, every text substitution off, screenshots into `~/Downloads/Screenshots`. Only these — anything still at the macOS default is deliberately not declared. Dock is restarted right away; the trackpad and Caps Lock may need a new login |
 | `mise install` | the whole toolset. The longest part |
 
 If mise is already on the machine, steps 2–3 collapse into a single command:

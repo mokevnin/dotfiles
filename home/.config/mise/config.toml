@@ -336,9 +336,9 @@ login_shell = "zsh"
 # reproduce this machine, not to impose a taste, so everything still at the macOS
 # default is left undeclared. mise never writes these on its own — `mise
 # bootstrap`, or `mise bootstrap macos defaults apply`, does, and `mise bootstrap
-# macos defaults status` shows what differs. Apply restarts neither Dock nor
-# Finder; `killall Dock` picks the Dock ones up. They live under
-# bootstrap.settings since 2026.11.8, which deprecated [bootstrap.macos.*] for
+# macos defaults status` shows what differs. The hook below makes the running
+# session read them; the trackpad and the modifier keys may need a new login.
+# They live under bootstrap.settings since 2026.11.8, which deprecated [bootstrap.macos.*] for
 # preferences; the launchd agents above stay where they are.
 [bootstrap.settings.macos.dock]
 orientation = "left"                # vertical space is the scarce one on a laptop
@@ -358,6 +358,64 @@ NSAutomaticInlinePredictionEnabled = false
 
 [bootstrap.settings.macos.trackpad]
 tap_to_click = true
+three_finger_drag = true
+
+# Dragging takes the three-finger swipes over; Mission Control and the switch
+# between spaces stay on four fingers. System Settings writes these together.
+[bootstrap.settings.macos.defaults."com.apple.AppleMultitouchTrackpad"]
+TrackpadThreeFingerHorizSwipeGesture = 0
+TrackpadThreeFingerVertSwipeGesture = 0
+
+[bootstrap.settings.macos.defaults."com.apple.driver.AppleBluetoothMultitouch.trackpad"]
+TrackpadThreeFingerHorizSwipeGesture = 0
+TrackpadThreeFingerVertSwipeGesture = 0
+
+# The same gestures once more, in the per-host copy System Settings keeps.
+[[bootstrap.settings.macos.defaults_entries]]
+domain = "NSGlobalDomain"
+key = "com.apple.mouse.tapBehavior"
+host = "current"
+value = 1
+
+[[bootstrap.settings.macos.defaults_entries]]
+domain = "NSGlobalDomain"
+key = "com.apple.trackpad.threeFingerDragGesture"
+host = "current"
+value = true
+
+[[bootstrap.settings.macos.defaults_entries]]
+domain = "NSGlobalDomain"
+key = "com.apple.trackpad.threeFingerHorizSwipeGesture"
+host = "current"
+value = 0
+
+[[bootstrap.settings.macos.defaults_entries]]
+domain = "NSGlobalDomain"
+key = "com.apple.trackpad.threeFingerVertSwipeGesture"
+host = "current"
+value = 0
+
+# Caps Lock is Control on the built-in keyboard, 0-0-0 on Apple silicon. The
+# numbers are HID usages: 0x700000039 Caps Lock, 0x7000000E0 and 0x7000000E4 the
+# left and the right Control. An external keyboard has a key of its own.
+[[bootstrap.settings.macos.defaults_entries]]
+domain = "NSGlobalDomain"
+key = "com.apple.keyboard.modifiermapping.0-0-0"
+host = "current"
+value = [
+  { HIDKeyboardModifierMappingSrc = 30064771300, HIDKeyboardModifierMappingDst = 30064771300 },
+  { HIDKeyboardModifierMappingSrc = 30064771129, HIDKeyboardModifierMappingDst = 30064771300 },
+  { HIDKeyboardModifierMappingSrc = 30064771296, HIDKeyboardModifierMappingDst = 30064771296 },
+]
+
+# Dock reads its preferences only at start, and activateSettings is what makes
+# the input ones reach the running session.
+[bootstrap.hooks.post-defaults]
+description = "Restart Dock and reload the input settings"
+run = '''
+killall Dock || true
+/System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u || true
+'''
 
 # Screenshots, which the friendly sections above do not cover. `location` is what
 # older macOS read and the two specific keys are what current versions read; all
