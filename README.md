@@ -241,7 +241,11 @@ mise passes over it.
 
 On a new machine `make install` therefore goes without it. `make setup` comes next: it
 logs in to GitHub in the browser, clones `workspace`, then the projects it lists,
-and links the `fnox` config that lives there.
+and links the `fnox` config that lives there. A project it has no access
+to is skipped with a warning.
+
+To add a project: a line in `workspace`, then `mise bootstrap repos apply
+--skip-dirty`. An existing clone is never pulled or changed.
 
 ## The ssh key
 

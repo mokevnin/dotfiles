@@ -32,8 +32,8 @@ install: mise
 MISE := $(HOME)/.local/bin/mise
 setup:
 	cd / && RUST_LOG=error $(HOME)/.local/share/mise/shims/fnox -c $(HOME)/.config/fnox/leases.toml lease create --all
-	$(MISE) bootstrap repos apply --skip-dirty --yes
-	$(MISE) bootstrap repos apply --skip-dirty --yes
+	GIT_TERMINAL_PROMPT=0 $(MISE) bootstrap repos apply --skip-dirty --yes
+	GIT_TERMINAL_PROMPT=0 $(MISE) bootstrap repos apply --skip-dirty --yes
 	$(MISE) dotfiles apply --yes
 
 # The same installer, and the same NONINTERACTIVE=1, as
