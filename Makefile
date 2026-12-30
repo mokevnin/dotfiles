@@ -39,6 +39,10 @@ setup:
 	cd / && RUST_LOG=error $(HOME)/.local/share/mise/shims/fnox -c $(HOME)/.config/fnox/leases.private.toml lease create --all
 	$(MISE) bootstrap ssh apply --yes
 	$(MISE) -C $(WORKSPACE) run --yes join
+	$(MISE) -C $(WORKSPACE) run --yes accounts
+	@for claude in claude claude-kirill claude-kirill-mokevnin; do \
+	  env -u CLAUDE_CONFIG_DIR -u CLAUDECODE PATH="$(PATH):$(HOME)/.local/share/mise/shims" $$claude plugin install mise \
+	    --marketplace https://mise.jdx.dev/claude-code/marketplace.json </dev/null || echo "$$claude: no mise plugin"; done
 	GIT_TERMINAL_PROMPT=0 $(MISE) bootstrap repos apply --skip-dirty --yes
 
 # The same installer, and the same NONINTERACTIVE=1, as

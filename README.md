@@ -84,17 +84,12 @@ after it had already started.
 The repo describes the machine, but not the accounts. These will not show up on
 their own:
 
-- the ssh key, see [below](#the-ssh-key)
 - the GitHub logins: `make setup` opens the browser for them
-- the other logins and tokens: the README of the private
-  [workspace](#the-private-half) has the list
-- exports with tokens go to `~/.config/zsh/local.zsh`, the one shell file that is
-  deliberately untracked, sourced last by `rc.zsh`: this repo is public
-- logins: claude, codex
-- the mise plugin of Claude Code, once per account: plugins live in the config
-  directory of each one, so repeat it with the `claude-kirill*` wrappers. It gives
-  the agent's shell commands the tools and `[env]` of the project they run in:
-  `claude plugin install mise --marketplace https://mise.jdx.dev/claude-code/marketplace.json`
+- the other logins and tokens come from the private [workspace](#the-private-half), by
+  `make setup` too, once another Mac has let this one in. The exports in
+  `~/.config/zsh/local.zsh`, untracked and sourced last by `rc.zsh`, are among them
+- logins: claude, codex. `make setup` adds the mise plugin to every account of Claude:
+  it gives the agent's shell commands the tools and `[env]` of the project they run in
 - `~/.kube`, `~/.docker` and the rest of the client state
 - the first launch of OrbStack and 1Password — they will ask for system
   permissions
@@ -241,11 +236,8 @@ Every machine has a key of its own, made inside the Secure Enclave: it cannot be
 copied off the Mac. It only signs the commits. git goes over https,
 see `.gitconfig`, with a login in the browser, and nothing has to be copied from another machine.
 
-`make setup` makes it, from `[bootstrap.ssh.hardware_keys]` in `workspace`. Then add
-`~/.ssh/id_enclave.pub`, for signing only:
-
-- to GitHub as a **Signing Key**
-- to the other git servers in use, for signing as well
+`make setup` makes it, from `[bootstrap.ssh.hardware_keys]` in `workspace`, and adds it
+to the git servers.
 
 ## VIM
 

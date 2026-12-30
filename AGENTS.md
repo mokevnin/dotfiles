@@ -3,6 +3,7 @@
 The rules for agents live in this file, not in an agent's memory: when the user states a lasting one, add it here.
 
 - **Ship straight to `main`**: commit and push, no branch and no pull request. The `pull_request` trigger in `.github/workflows/main.yml` stays, it serves outside contributors and dependabot.
+- **Everything a machine needs is automated**: `make install` and `make setup` bring a new Mac to the same state, and a repeated run is safe. Whatever is fixed or set up by hand goes there in the same change; a step stays in the README only when nothing but a person can do it.
 - **One check that proves the change works, then stop.** After a successful push the work is done, CI and git state included.
 - **English in the repository**: commits, README, comments. The repository is public. Talk to the user in their language.
 - **Keep access details out of the text**: the repository is public, so comments, docs and commit messages do not say which account is an administrator of what, or which protection is missing where. A name or a scope stays only where the config does not work without it.
