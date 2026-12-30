@@ -238,6 +238,7 @@ homebrew_metadata = true
 "brew:tmux" = "latest"                    # overmind runs the Procfile in a tmux session and does not pull it in
 "brew:git-lfs" = "latest"                 # the lfs filter is set up in .gitconfig
 "brew-cask:ghostty" = "latest"
+"brew-cask:rex-app" = "latest"            # terminal, settings.shared.json has its Claude Code hook
 "brew-cask:orbstack" = "latest"           # the docker daemon; docker-cli is useless without one
 "brew-cask:1password" = "latest"          # passwords
 "brew-cask:1password-cli" = "latest"
