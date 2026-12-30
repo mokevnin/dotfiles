@@ -16,8 +16,11 @@ export PATH := $(HOME)/.local/bin:$(BREW_PREFIX)/bin:$(PATH)
 
 # By full path: the make 3.81 of macOS starts a command this simple without a
 # shell and looks it up in the PATH it was started with, not the one set above.
+# --config-dir links ~/.config/mise to this checkout. Without the link the tools
+# are installed, but outside the repo mise knows no version for any of them.
+# --from is required with it; the checkout is already here, so nothing is cloned.
 install: mise
-	$(HOME)/.local/bin/mise bootstrap --yes
+	$(HOME)/.local/bin/mise bootstrap --from https://github.com/mokevnin/dotfiles.git --from-dir $(CURDIR) --config-dir home/.config/mise --yes
 
 # The same installer, and the same NONINTERACTIVE=1, as
 # [bootstrap.hooks.pre-packages] in mise.toml — that hook covers the path where

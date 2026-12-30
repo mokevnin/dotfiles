@@ -38,7 +38,7 @@ make install
 ```
 
 `make install` = install Homebrew, install mise, and run `mise bootstrap
---yes`. Nothing has to be on the machine beforehand. Run it **from
+--yes` with the `--config-dir` that links `~/.config/mise` to the repo. Nothing has to be on the machine beforehand. Run it **from
 `~/dotfiles`** — why, is explained below in "What lives where". The `--yes` flag
 is also what keeps mise from asking whether you trust the config.
 
