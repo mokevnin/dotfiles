@@ -408,6 +408,30 @@ value = [
   { HIDKeyboardModifierMappingSrc = 30064771296, HIDKeyboardModifierMappingDst = 30064771296 },
 ]
 
+# The U.S. and the Russian layout; the other two are the emoji palette and the
+# accents of a held key, which System Settings keeps in the same list. The Globe
+# key and Control-Space switch between them. A new layout shows up after a login.
+[[bootstrap.settings.macos.defaults_entries]]
+domain = "com.apple.HIToolbox"
+key = "AppleEnabledInputSources"
+value = [
+  { InputSourceKind = "Keyboard Layout", "KeyboardLayout ID" = 0, "KeyboardLayout Name" = "U.S." },
+  { InputSourceKind = "Non Keyboard Input Method", "Bundle ID" = "com.apple.CharacterPaletteIM" },
+  { InputSourceKind = "Keyboard Layout", "KeyboardLayout ID" = 19456, "KeyboardLayout Name" = "Russian" },
+  { InputSourceKind = "Non Keyboard Input Method", "Bundle ID" = "com.apple.PressAndHold" },
+]
+
+[[bootstrap.settings.macos.defaults_entries]]
+domain = "com.apple.HIToolbox"
+key = "AppleFnUsageType"
+value = 1
+
+[[bootstrap.settings.macos.defaults_entries]]
+domain = "com.apple.symbolichotkeys"
+key = "AppleSymbolicHotKeys"
+path = ["60"]
+value = { enabled = true, value = { type = "standard", parameters = [32, 49, 262144] } }
+
 # Dock reads its preferences only at start, and activateSettings is what makes
 # the input ones reach the running session.
 [bootstrap.hooks.post-defaults]
