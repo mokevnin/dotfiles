@@ -206,9 +206,28 @@ fnox = { run = "fnox completion {shell}", shells = ["bash", "zsh", "fish"] }
 # mise's own completion is a file, and the installer from mise.run writes none.
 # `|| true` because --install refuses to replace a file it did not write, and a
 # completion file is not worth failing a bootstrap over.
+#
+# The Russian spell files are not a part of Neovim: it offers to download them from
+# ftp.nluug.nl, which does not always answer, and has no second address. The archive
+# of Arch keeps the same files for good, so a pinned version with a checksum works.
+# Neovim looks for them in site/spell. A failure is a warning, not a failed bootstrap.
 [bootstrap.hooks.post-tools]
-description = "Install the zsh completion of mise itself"
-run = "mise completion zsh --install || true"
+description = "Install the zsh completion of mise itself and the Russian spell files of Neovim"
+run = '''
+mise completion zsh --install || true
+
+spell="$HOME/.local/share/nvim/site/spell"
+if ! [ -s "$spell/ru.utf-8.spl" ] || ! [ -s "$spell/ru.utf-8.sug" ]; then
+  tmp="$(mktemp -d)"
+  mkdir -p "$spell" &&
+    curl -fsSL --retry 3 -o "$tmp/ru.tar.zst" https://archive.archlinux.org/packages/v/vim-spell-ru/vim-spell-ru-20220628-2-any.pkg.tar.zst &&
+    echo "94d164628d2f627fd7aa2766d5657067043746d5e51c08f4cfd468d2feed885e  $tmp/ru.tar.zst" | shasum -a 256 -c - >/dev/null &&
+    /usr/bin/tar -xf "$tmp/ru.tar.zst" -C "$tmp" &&
+    mv "$tmp"/usr/share/vim/vimfiles/spell/ru.utf-8.* "$spell/" ||
+    echo "nvim: the Russian spell files were not installed" >&2
+  rm -rf "$tmp"
+fi
+'''
 
 # mise cannot install Homebrew itself, and it installs brew:/brew-cask: through
 # brew — so brew has to show up before the packages. NONINTERACTIVE=1 keeps the
