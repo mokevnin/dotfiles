@@ -1,13 +1,17 @@
 # Loaded with -c by `mise run lint` (see .mise.toml), on top of the default rules.
 minVersion = "2.0.0"
 
-# A finding is dropped when this is true. generic-password fires on the cask key
-# "brew-cask:1password": the word is in the app's name and the value is a
-# version, not a secret. Both the line and the value have to match, so a real
-# password is still caught, on that line too.
+# A finding is dropped when this is true. In both cases the line and the value have
+# to match, so a real secret is still caught, on that line too.
+# - generic-password fires on the cask key "brew-cask:1password": the word is in
+#   the app's name and the value is a version, not a secret.
+# - generic-api-key fires on the client id of the GitLab login in .gitconfig. The
+#   application has no secret, and its id is in the address of the login page.
 filter = '''
-finding.secret == "latest" &&
-matchesAny(finding.line, [`^\s*"brew-cask:1password"\s*=`])
+(finding.secret == "latest" &&
+matchesAny(finding.line, [`^\s*"brew-cask:1password"\s*=`])) ||
+(finding.secret == "77003ae83cf9267599a1a651f5f476c13318ba23d567b9d1ac249812ca1ed375" &&
+matchesAny(finding.line, [`^\s*oauthClientId\s*=`]))
 '''
 
 [extend]

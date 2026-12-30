@@ -246,6 +246,7 @@ homebrew_metadata = true
 "brew:sox" = "latest"
 "brew:tmux" = "latest"                    # overmind runs the Procfile in a tmux session and does not pull it in
 "brew:git-lfs" = "latest"                 # the lfs filter is set up in .gitconfig
+"brew:git-credential-oauth" = "latest"    # logs git in to GitLab through the browser, see .gitconfig
 "brew-cask:ghostty" = "latest"
 "brew-cask:rex-app" = "latest"            # terminal, settings.shared.json has its Claude Code hook
 "brew-cask:orbstack" = "latest"           # the docker daemon; docker-cli is useless without one
@@ -309,9 +310,6 @@ _.path = ["~/.local/libexec/gh-owner"]
 "~/.local/bin/yc-admin" = "~/dotfiles/home/.local/bin/yc-admin"
 "~/.local/bin/git-ssh-sign" = "~/dotfiles/home/.local/bin/git-ssh-sign"
 "~/.local/bin/mcp-gateway-headers" = "~/dotfiles/home/.local/bin/mcp-gateway-headers"
-# One Include line in ~/.ssh/config, which OrbStack edits too.
-"~/.ssh/enclave.conf" = "~/dotfiles/home/.ssh/enclave.conf"
-"~/.ssh/config/enclave" = { line = "Include ~/.ssh/enclave.conf" }
 "~/.config/fnox/config.toml" = "~/dotfiles/home/.config/fnox/config.toml"
 "~/.config/fnox/leases.toml" = "~/dotfiles/home/.config/fnox/leases.toml"
 "~/.config/fnox/store-aws-key.sh" = "~/dotfiles/home/.config/fnox/store-aws-key.sh"

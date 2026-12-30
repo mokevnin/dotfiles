@@ -254,26 +254,23 @@ changed.
 
 ## The ssh key
 
-Every machine has two keys of its own, made inside the Secure Enclave: they cannot
-be copied off the Mac. `id_enclave` signs the commits, `id_enclave_gitlab` opens GitLab
-and asks for Touch ID on every use.
+Every machine has a key of its own, made inside the Secure Enclave: it cannot be
+copied off the Mac. It only signs the commits. git goes to GitHub and to GitLab
+over https, see `.gitconfig`; the first use of GitLab opens the browser for a
+login, and nothing has to be copied from another machine.
 
 ```sh
 sc_auth create-ctk-identity -l ssh -k p-256-ne -t none
-sc_auth create-ctk-identity -l gitlab -k p-256-ne -t bio
 cd "$(mktemp -d)" && ssh-keygen -w /usr/lib/ssh-keychain.dylib -K -N ""
 mv id_ecdsa_sk_rk_ssh ~/.ssh/id_enclave && mv id_ecdsa_sk_rk_ssh.pub ~/.ssh/id_enclave.pub
-mv id_ecdsa_sk_rk_gitlab ~/.ssh/id_enclave_gitlab && mv id_ecdsa_sk_rk_gitlab.pub ~/.ssh/id_enclave_gitlab.pub
 ```
 
 Then add `~/.ssh/id_enclave.pub`, for signing only:
 
-- to GitHub as a **Signing Key**, git goes there over https
+- to GitHub as a **Signing Key**
 - to GitLab with the usage type **Signing**
 - to `home/.config/git/allowed_signers`, next to the older keys, which still verify
   the older commits
-
-and `~/.ssh/id_enclave_gitlab.pub` to GitLab with the usage type **Authentication**.
 
 ## VIM
 

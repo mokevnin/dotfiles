@@ -24,5 +24,7 @@ answer=$(jq -n --arg p "$projects" --arg a "$account" --arg day "$(date -v+364d 
     {access: "all_memberships", permissions: ($p | words)},
     {access: "user", permissions: ($a | words)}]}' |
   api -X POST -H 'Content-Type: application/json' -d @- "https://$host/api/v4/users/$user/personal_access_tokens")
-jq -r .token <<<"$answer" | env -u GITLAB_TOKEN glab auth login --hostname "$host" --stdin
+# --git-protocol ssh keeps glab from handing this token to git as well: git has a
+# login of its own, see .gitconfig, and would take this one, which cannot fetch.
+jq -r .token <<<"$answer" | env -u GITLAB_TOKEN glab auth login --hostname "$host" --git-protocol ssh --stdin
 jq -r '"token \(.id), expires \(.expires_at)"' <<<"$answer"

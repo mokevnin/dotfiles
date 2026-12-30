@@ -27,8 +27,9 @@
 [url "https://github.com/"]
 	insteadOf = git@github.com:
 	insteadOf = ssh://git@github.com/
-[url "git@gitlab.hexlet.io:"]
-	insteadOf = https://gitlab.hexlet.io/
+[url "https://gitlab.hexlet.io/"]
+	insteadOf = git@gitlab.hexlet.io:
+	insteadOf = ssh://git@gitlab.hexlet.io/
 [credential "https://github.com"]
 	useHttpPath = true
 	helper =
@@ -39,6 +40,19 @@
 	helper =
 	helper = "!f() { [ \"$1\" != get ] || [ -z \"$GH_TOKEN\" ] || printf 'username=x-access-token\\npassword=%s\\n' \"$GH_TOKEN\"; }; f"
 	helper = !PATH=\"$PATH:$HOME/.local/share/mise/shims\" fnox --non-interactive -c ~/.config/fnox/leases.toml git-credential --backend getsphericon
+# GitLab: every machine logs in by itself, once, in the browser. The token reads and
+# writes code and nothing else; the Keychain keeps it, and it is renewed without a
+# question. The client id is public, it only names the application.
+[credential "https://gitlab.hexlet.io"]
+	helper =
+	helper = osxkeychain
+	helper = !PATH=\"$PATH:/opt/homebrew/bin\" git-credential-oauth
+	username = oauth2
+	oauthClientId = 77003ae83cf9267599a1a651f5f476c13318ba23d567b9d1ac249812ca1ed375
+	oauthScopes = read_repository write_repository
+	oauthAuthURL = /oauth/authorize
+	oauthTokenURL = /oauth/token
+	oauthDeviceAuthURL = /oauth/authorize_device
 # gh comes from mise, hence no absolute path
 [credential "https://gist.github.com"]
 	helper =
