@@ -1,4 +1,4 @@
-.PHONY: install brew mise
+.PHONY: install setup brew mise
 
 # The Makefile is here for exactly two things: Homebrew and mise, the only
 # pieces mise cannot install for itself. Everything else is declared in
@@ -25,6 +25,16 @@ export PATH := $(HOME)/.local/bin:$(BREW_PREFIX)/bin:$(PATH)
 # skipped, not asked a login for.
 install: mise
 	GIT_TERMINAL_PROMPT=0 $(HOME)/.local/bin/mise bootstrap --skip-dirty --from "$$(git config --get remote.origin.url)" --from-dir $(CURDIR) --config-dir home/.config/mise --yes
+
+# The accounts, after `install`: the GitHub logins in the browser, then the private
+# repository, then what it lists and links. The second `apply` is not a mistake: the
+# list is in the repository that the first one clones. Safe to repeat.
+MISE := $(HOME)/.local/bin/mise
+setup:
+	cd / && RUST_LOG=error $(HOME)/.local/share/mise/shims/fnox -c $(HOME)/.config/fnox/leases.toml lease create --all
+	$(MISE) bootstrap repos apply --skip-dirty --yes
+	$(MISE) bootstrap repos apply --skip-dirty --yes
+	$(MISE) dotfiles apply --yes
 
 # The same installer, and the same NONINTERACTIVE=1, as
 # [bootstrap.hooks.pre-packages] in mise.toml — that hook covers the path where

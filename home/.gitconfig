@@ -39,7 +39,11 @@
 [credential "https://github.com/getsphericon"]
 	helper =
 	helper = "!f() { [ \"$1\" != get ] || [ -z \"$GH_TOKEN\" ] || printf 'username=x-access-token\\npassword=%s\\n' \"$GH_TOKEN\"; }; f"
-	helper = !PATH=\"$PATH:$HOME/.local/share/mise/shims\" fnox --non-interactive -c ~/.config/fnox/leases.toml git-credential --backend getsphericon
+	helper = !PATH=\"$PATH:$HOME/.local/share/mise/shims\" RUST_LOG=error fnox --non-interactive -c ~/.config/fnox/leases.toml git-credential --backend getsphericon
+[credential "https://github.com/mokevnin"]
+	helper =
+	helper = "!f() { [ \"$1\" != get ] || [ -z \"$GH_TOKEN\" ] || printf 'username=x-access-token\\npassword=%s\\n' \"$GH_TOKEN\"; }; f"
+	helper = !PATH=\"$PATH:$HOME/.local/share/mise/shims\" RUST_LOG=error fnox --non-interactive -c ~/.config/fnox/leases.toml git-credential --backend mokevnin
 # GitLab: every machine logs in by itself, once, in the browser. The token reads and
 # writes code and nothing else; the Keychain keeps it, and it is renewed without a
 # question. The client id is public, it only names the application.

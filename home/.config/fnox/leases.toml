@@ -1,19 +1,25 @@
-# Short-lived GitHub tokens, one lease per owner. A file of its own, not a part of
-# config.toml: `fnox exec` hands every lease it knows to the command, and the admin
-# profiles must not get these. .gitconfig and libexec/gh-owner/gh read it.
-# The first login, and one after the lease was not used for half a year:
-#   fnox -c ~/.config/fnox/leases.toml lease create getsphericon
+# The GitHub logins of this Mac: short-lived tokens, one lease per owner. `make setup`
+# opens the browser for each GitHub App once, and fnox renews the login from the
+# Keychain. The client ids are public.
+# A file of its own, not a part of config.toml: a new Mac needs it before it can clone
+# the repository with the rest of the fnox config, and `fnox exec` hands every lease it
+# knows to the command, which the admin profiles must not do. .gitconfig and
+# libexec/gh-owner/gh read it.
 
-# fnox keeps the current token in a file, encrypted when the default provider can.
-default_provider = "lease-cache"
+# The Keychain has the login already. An age provider without recipients keeps fnox
+# from writing the token to a file too: with no provider at all it would be plain text.
+# It warns about that on every call, hence RUST_LOG=error where the file is used.
+default_provider = "no-file-cache"
 
-[providers.lease-cache]
+[providers.no-file-cache]
 type = "age"
-recipients = ["age15pzrp2n3cqk3hhe88gzrfj08jfhc0ss3rwwnypynskxcvqlanvvqdxpk05"]
-identity = { provider = "github", value = "lease-cache" }
+recipients = []
 
-[secrets]
-LEASE_CACHE_KEY = { provider = "github", value = "lease-cache", env = false, if_missing = "error" }
+[leases.mokevnin]
+type = "github-oauth"
+client_id = "Iv23liqOjxwWCoRkOQq7"
+env_var = "GH_TOKEN"
+duration = "8h"
 
 [leases.getsphericon]
 type = "github-oauth"

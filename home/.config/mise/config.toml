@@ -310,7 +310,6 @@ _.path = ["~/.local/libexec/gh-owner"]
 "~/.local/bin/yc-admin" = "~/dotfiles/home/.local/bin/yc-admin"
 "~/.local/bin/git-ssh-sign" = "~/dotfiles/home/.local/bin/git-ssh-sign"
 "~/.local/bin/mcp-gateway-headers" = "~/dotfiles/home/.local/bin/mcp-gateway-headers"
-"~/.config/fnox/config.toml" = "~/dotfiles/home/.config/fnox/config.toml"
 "~/.config/fnox/leases.toml" = "~/dotfiles/home/.config/fnox/leases.toml"
 "~/.config/fnox/store-aws-key.sh" = "~/dotfiles/home/.config/fnox/store-aws-key.sh"
 "~/.config/nvim" = "~/dotfiles/home/.config/nvim"

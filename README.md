@@ -85,20 +85,13 @@ The repo describes the machine, but not the accounts. These will not show up on
 their own:
 
 - the ssh key, see [below](#the-ssh-key)
-- the GitHub tokens, a fine-grained one per owner: the owners are the entries of
-  the `github` profile in `~/.config/fnox/config.toml`, and
-  `fnox set MOKEVNIN --global -P github` asks for one. Give it Contents, Issues
-  and Pull requests to write and Actions to read. `git` and `gh` pick the token by
-  the owner of the repository; an owner without one, and a repository its token
-  was not given, are reached with `fnox exec -P admin -- git ...` and Touch ID
-- the short-lived GitHub tokens, for the owners in `~/.config/fnox/leases.toml`: each
-  has a GitHub App of its own with the device flow on, installed on chosen
-  repositories. `fnox set LEASE_CACHE_KEY` with `-c ~/.config/fnox/leases.toml` takes
-  the secret half of a new `age-keygen -pq=false` key, its public half goes to
-  `recipients`, and `fnox -c ~/.config/fnox/leases.toml lease create OWNER` logs in. Such
-  an owner also needs a section in `.gitconfig`, like the one of `getsphericon`
+- the GitHub logins: `make setup` opens the browser for the owners in
+  `~/.config/fnox/leases.toml`. Each has a GitHub App with the device flow on,
+  installed on chosen repositories, and a section in `.gitconfig`. The owners in the
+  `github` profile of fnox still have a fine-grained token each. A repository that
+  none of them opens is reached with `fnox exec -P admin -- git ...` and Touch ID
 - the login `gh` falls back to outside a repository:
-  `fnox get MOKEVNIN -P github | gh auth login --with-token`. Not through the
+  `gh auth login --with-token` with a fine-grained token. Not through the
   browser: that token is broader than needed
 - the login of `glab`, after the `gitlab-admin` token below is in place:
   `fnox exec -P gitlab-admin -- ~/dotfiles/home/.config/fnox/glab-everyday.sh`
@@ -113,9 +106,9 @@ their own:
   `~/.config/zsh/local.zsh` — the one shell file that is deliberately untracked,
   sourced last by `rc.zsh`. This repo is public, so nothing secret can live in
   it; `local.zsh` is where such exports go instead
-- admin access, which `fnox` keeps in the Keychain behind Touch ID. The profiles
-  are declared in `~/.config/fnox/config.toml`, the values are the hand-made
-  part: `fnox set NAME --global -P PROFILE` asks for one
+- admin access, behind Touch ID. The profiles are in `~/.config/fnox/config.toml`,
+  which comes from the private repository: `fnox set NAME --global -P PROFILE` asks
+  for a value
 - `~/.kube`, `~/.docker` and the rest of the client state
 - the first launch of OrbStack and 1Password — they will ask for system
   permissions
@@ -246,11 +239,9 @@ list of projects to clone. It is an ordinary mise config, and
 part of the global one. While the clone is not there the link leads nowhere and
 mise passes over it.
 
-On a new machine the first `make install` therefore goes without it. Once GitHub
-lets the machine in, run `make install` twice: the first run clones `workspace`,
-the second one the projects it lists. To add a project — a line there, then
-`mise bootstrap repos apply --skip-dirty`. An existing clone is never pulled or
-changed.
+On a new machine `make install` therefore goes without it. `make setup` comes next: it
+logs in to GitHub in the browser, clones `workspace`, then the projects it lists,
+and links the `fnox` config that lives there.
 
 ## The ssh key
 
