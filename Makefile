@@ -18,9 +18,13 @@ export PATH := $(HOME)/.local/bin:$(BREW_PREFIX)/bin:$(PATH)
 # shell and looks it up in the PATH it was started with, not the one set above.
 # --config-dir links ~/.config/mise to this checkout. Without the link the tools
 # are installed, but outside the repo mise knows no version for any of them.
-# --from is required with it; the checkout is already here, so nothing is cloned.
+# --from is required with it and has to match the origin of the checkout, which is
+# already here, so nothing is cloned.
+# --skip-dirty: without it one project with uncommitted changes stops the whole
+# run. GIT_TERMINAL_PROMPT: a private repository a new machine cannot read yet is
+# skipped, not asked a login for.
 install: mise
-	$(HOME)/.local/bin/mise bootstrap --from https://github.com/mokevnin/dotfiles.git --from-dir $(CURDIR) --config-dir home/.config/mise --yes
+	GIT_TERMINAL_PROMPT=0 $(HOME)/.local/bin/mise bootstrap --skip-dirty --from "$$(git config --get remote.origin.url)" --from-dir $(CURDIR) --config-dir home/.config/mise --yes
 
 # The same installer, and the same NONINTERACTIVE=1, as
 # [bootstrap.hooks.pre-packages] in mise.toml — that hook covers the path where

@@ -275,6 +275,11 @@ homebrew_metadata = true
 # point.
 [bootstrap.repos]
 "~/.oh-my-zsh" = { url = "https://github.com/ohmyzsh/ohmyzsh.git", ref = "master", depth = 1 }
+# The private half of this config: the list of projects to clone. conf.d/workspace
+# next to this file is a link into it, so mise reads it as a part of the global
+# config once it is cloned. optional, because a new machine has no access yet: the
+# install goes on without it, and the next one after the login picks it up.
+"~/projects/mokevnin/workspace" = { url = "https://github.com/mokevnin/workspace.git", optional = true }
 
 # Ahead of the tools, so that `gh` is the wrapper that picks the token by the
 # owner of the repository; see the comment in it.

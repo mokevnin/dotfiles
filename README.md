@@ -58,7 +58,7 @@ What happens, in order:
 | `pre-packages` hook | the same Homebrew installer, for the case where bootstrap is run without the Makefile. Here brew already exists, so that part does nothing. It also installs the one cask mise cannot, `yandex-cloud-cli` |
 | `[bootstrap.packages]` | brew formulae and casks, GUI apps included. `pkg` casks (`zoom`, `nordvpn`, `session-manager-plugin`) go through `installer(8)` and **ask for a password** |
 | `[bootstrap.directories]` | creates `~/Downloads/Screenshots`, the folder the screenshot preference below points at. macOS does not create it, and a screenshot taken into a missing folder goes nowhere |
-| `[bootstrap.repos]` | clones oh-my-zsh — only its plugin files are used |
+| `[bootstrap.repos]` | clones oh-my-zsh — only its plugin files are used — and the private [workspace](#the-private-half), which is skipped while there is no access to it |
 | `[dotfiles]` | symlinks the files under `home/` to their places in `$HOME`, and writes the one line of `.zshrc` that sources `rc.zsh` |
 | `[bootstrap.user]` | login shell set to `/bin/zsh`. macOS has shipped zsh as the default since Catalina, so on a stock mac this is already true and nothing happens — the line is here to state it, not to change it |
 | `[bootstrap.settings.macos]` | the preferences that were changed on this machine by hand: Dock on the left and hidden, tap to click, dragging with three fingers, Caps Lock as Control, the U.S. and Russian layouts, every text substitution off, screenshots into `~/Downloads/Screenshots`. Only these — anything still at the macOS default is deliberately not declared. Dock is restarted right away; the trackpad, Caps Lock and the layouts may need a new login |
@@ -207,7 +207,7 @@ next to mise's own `_mise`. Nothing is generated at startup or after an upgrade.
 |---|---|
 | `[tools]` | Languages and CLI utilities. Backends: registry, `npm:`, `gem:`, `pipx:`, `github:`, `http:` |
 | `[bootstrap.packages]` | System packages and GUI apps. `brew:`/`brew-cask:` are installed by mise through Homebrew itself |
-| `[bootstrap.repos]` | The oh-my-zsh clone, for its plugin files |
+| `[bootstrap.repos]` | The oh-my-zsh clone, for its plugin files, and the private `workspace` |
 | `[dotfiles]` | Symlinks from `$HOME` to the files under `home/`, and the single `source` line in `.zshrc` |
 | `[bootstrap.user]` | Login shell |
 | `[bootstrap.hooks.pre-packages]` | Installs Homebrew on macOS before the `brew:` packages, and `yandex-cloud-cli` through it |
@@ -237,6 +237,20 @@ committing. Tokens and keys are not kept here and must not be — they belong in
 the password manager or the Keychain. `user.signingkey` in `.gitconfig` is just a path to a
 reference to the key; the public half is in `home/.config/git/allowed_signers` and at
 <https://github.com/mokevnin.keys>.
+
+## The private half
+
+What should not be public is in a private repository, `workspace`: for now the
+list of projects to clone. It is an ordinary mise config, and
+`home/.config/mise/conf.d/workspace` is a link to its clone, so mise reads it as a
+part of the global one. While the clone is not there the link leads nowhere and
+mise passes over it.
+
+On a new machine the first `make install` therefore goes without it. Once GitHub
+lets the machine in, run `make install` twice: the first run clones `workspace`,
+the second one the projects it lists. To add a project — a line there, then
+`mise bootstrap repos apply --skip-dirty`. An existing clone is never pulled or
+changed.
 
 ## The ssh key
 
