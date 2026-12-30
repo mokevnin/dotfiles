@@ -8,7 +8,7 @@
 # (over https — there are no ssh keys on a new machine yet; run bootstrap from ~/dotfiles)
 # Already cloned:  mise bootstrap --yes
 
-min_version = "2026.12.19"
+min_version = "2026.12.22"
 
 [settings]
 idiomatic_version_file_enable_tools = []
@@ -29,13 +29,13 @@ shims.untrusted_config = "skip"
 trusted_config_paths = ["~/dotfiles", "~/.config/mise", "~/projects/mokevnin/workspace"]
 # Versions and attestations come from mise-versions.jdx.dev. When that host fails
 # mise asks api.github.com, where the anonymous limit is 60 per hour, too few for
-# a toolset this size on "latest". The token for that case comes from gh and is
-# not kept in the repo; until gh is authenticated (fresh machine) mise goes on
+# a toolset this size on "latest". The token for that case is the login of
+# `make setup`, by way of the gh wrapper; before it (fresh machine) mise goes on
 # anonymously.
 # gh itself is installed by mise and only its shim is on PATH, so the shim calls
 # mise, which calls this command again — a fork bomb (~3300 processes once).
 # The guard variable makes the nested call return empty instead of recursing.
-github.credential_command = '[ -n "$MISE_GH_TOKEN_LOOKUP" ] || MISE_GH_TOKEN_LOOKUP=1 gh auth token'
+github.credential_command = '[ -n "$MISE_GH_TOKEN_LOOKUP" ] || MISE_GH_TOKEN_LOOKUP=1 ~/.local/libexec/gh-owner/gh auth token'
 # Everything here rides "latest", so a tool arrives the moment it is published —
 # including a release made from a stolen npm or GitHub token. A day of cooling is
 # what usually separates such a release from being yanked. Locked versions and
@@ -202,7 +202,6 @@ yt-dlp = { version = "latest", rename_exe = "yt-dlp" }
 # which rc.zsh puts on fpath.
 [completions]
 fnox = { run = "fnox completion {shell}", shells = ["bash", "zsh", "fish"] }
-just = { run = "just --completions {shell}", shells = ["bash", "zsh", "fish"] }
 
 # mise's own completion is a file, and the installer from mise.run writes none.
 # `|| true` because --install refuses to replace a file it did not write, and a
@@ -215,18 +214,9 @@ run = "mise completion zsh --install || true"
 # brew — so brew has to show up before the packages. NONINTERACTIVE=1 keeps the
 # installer from waiting on Enter under --yes, but also makes it call `sudo -n`,
 # which never asks for a password, so `sudo -v` asks for it first.
-#
-# yc goes through brew itself: mise hands the cask's script the final path in the
-# Caskroom, then looks for the binary in its own staging directory and fails with
-# "binary artifact 'yandex-cloud-cli/bin/yc' was not found" (2026.12.21). A cask
-# installed by Homebrew mise counts as installed and leaves alone.
 [bootstrap.hooks.pre-packages]
-description = "Install Homebrew and the cask mise cannot install, unless they are already there"
-run = '''
-command -v brew >/dev/null 2>&1 || [ -x /opt/homebrew/bin/brew ] || [ -x /usr/local/bin/brew ] || { sudo -v && NONINTERACTIVE=1 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"; }
-brew=$(command -v brew || ls /opt/homebrew/bin/brew /usr/local/bin/brew 2>/dev/null | head -1)
-[ -d "$("$brew" --prefix)/Caskroom/yandex-cloud-cli/.metadata" ] || "$brew" install --cask --yes yandex-cloud-cli
-'''
+description = "Install Homebrew unless it is already there"
+run = 'command -v brew >/dev/null 2>&1 || [ -x /opt/homebrew/bin/brew ] || [ -x /usr/local/bin/brew ] || { sudo -v && NONINTERACTIVE=1 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"; }'
 
 # Several GUI apps (Slack, Telegram, WhatsApp, Zoom, NordVPN) were installed by
 # hand and sit in /Applications without a brew receipt. adopt takes such an
@@ -270,7 +260,7 @@ homebrew_metadata = true
 "brew-cask:nordvpn" = "latest"
 "brew-cask:session-manager-plugin" = "latest"  # the aws-cli needs it for `aws ssm start-session`
 "brew-cask:gcloud-cli" = "latest"
-"brew-cask:yandex-cloud-cli" = "latest"      # yc, installed by the pre-packages hook
+"brew-cask:yandex-cloud-cli" = "latest"      # yc
 
 # Only the plugin files are used — git, vi-mode and eza are sourced directly by
 # rc.zsh. The framework around them (themes, plugins=(), the updater) is not

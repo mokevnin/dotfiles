@@ -55,7 +55,7 @@ What happens, in order:
 |---|---|
 | `brew` target | installs Homebrew if it is missing — **asks for a password** |
 | `mise` target | the official binary from [mise.run](https://mise.run), into `~/.local/bin`. It updates itself once a day, see `[settings.self_update]` |
-| `pre-packages` hook | the same Homebrew installer, for the case where bootstrap is run without the Makefile. Here brew already exists, so that part does nothing. It also installs the one cask mise cannot, `yandex-cloud-cli` |
+| `pre-packages` hook | the same Homebrew installer, for the case where bootstrap is run without the Makefile. Here brew already exists, so it does nothing |
 | `[bootstrap.packages]` | brew formulae and casks, GUI apps included. `pkg` casks (`zoom`, `nordvpn`, `session-manager-plugin`) go through `installer(8)` and **ask for a password** |
 | `[bootstrap.directories]` | creates `~/Downloads/Screenshots`, the folder the screenshot preference below points at. macOS does not create it, and a screenshot taken into a missing folder goes nowhere |
 | `[bootstrap.repos]` | clones oh-my-zsh — only its plugin files are used — and the private [workspace](#the-private-half), which is skipped while there is no access to it |
@@ -189,7 +189,7 @@ next to mise's own `_mise`. Nothing is generated at startup or after an upgrade.
 | `[bootstrap.repos]` | The oh-my-zsh clone, for its plugin files, and the private `workspace` |
 | `[dotfiles]` | Symlinks from `$HOME` to the files under `home/`, and the single `source` line in `.zshrc` |
 | `[bootstrap.user]` | Login shell |
-| `[bootstrap.hooks.pre-packages]` | Installs Homebrew on macOS before the `brew:` packages, and `yandex-cloud-cli` through it |
+| `[bootstrap.hooks.pre-packages]` | Installs Homebrew on macOS before the `brew:` packages |
 | `[doctor.checks.*]` | Probes for the accounts the repo cannot install — run by `mise doctor project` |
 | `[tasks.upgrade]` | Updates mise and both halves of the machine — `mise upgrade` for `[tools]`, `brew upgrade` for everything Homebrew owns |
 | `[tasks.lint]` in `.mise.toml` | `arbitre`, the neovim lint, `taplo`, `typos` and `betterleaks`, run in parallel — the same task locally and in CI. Project-level on purpose: a task in this file would be global |
@@ -241,18 +241,11 @@ Every machine has a key of its own, made inside the Secure Enclave: it cannot be
 copied off the Mac. It only signs the commits. git goes over https,
 see `.gitconfig`, with a login in the browser, and nothing has to be copied from another machine.
 
-```sh
-sc_auth create-ctk-identity -l ssh -k p-256-ne -t none
-cd "$(mktemp -d)" && ssh-keygen -w /usr/lib/ssh-keychain.dylib -K -N ""
-mv id_ecdsa_sk_rk_ssh ~/.ssh/id_enclave && mv id_ecdsa_sk_rk_ssh.pub ~/.ssh/id_enclave.pub
-```
-
-Then add `~/.ssh/id_enclave.pub`, for signing only:
+`make setup` makes it, from `[bootstrap.ssh.hardware_keys]` in `workspace`. Then add
+`~/.ssh/id_enclave.pub`, for signing only:
 
 - to GitHub as a **Signing Key**
 - to the other git servers in use, for signing as well
-- to `git/allowed_signers` in `workspace`, next to the older keys, which still verify
-  the older commits
 
 ## VIM
 

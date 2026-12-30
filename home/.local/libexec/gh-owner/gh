@@ -1,8 +1,9 @@
 #!/bin/sh
 # gh with the everyday token of the repository's owner: gh keeps one token per
 # host, a fine-grained token covers one owner. The owner comes from -R, GH_REPO,
-# an `api` path, the argument of `gh repo`, a github.com URL or the remote of the current directory. Without
-# a token for it gh runs as it is logged in. GH_TOKEN wins, so
+# an `api` path, the argument of `gh repo`, a github.com URL or the remote of the current directory. Everyone
+# else's repositories, and `gh auth token` that mise asks, get the first login of
+# leases.toml: it reads what is public, so gh needs no login of its own. GH_TOKEN wins, so
 # `fnox exec -P admin -- gh ...` stays the admin.
 self=$(cd "$(dirname "$0")" && pwd -P)
 real=''
@@ -13,7 +14,8 @@ for dir in $PATH $HOME/.local/share/mise/shims; do
 done
 IFS=$old_ifs
 [ -n "$real" ] || { echo 'gh-owner: gh is not installed' >&2; exit 127; }
-if [ -n "${GH_TOKEN:-}${GITHUB_TOKEN:-}" ] || [ "${1:-}" = auth ]; then exec "$real" "$@"; fi
+if [ -n "${GH_TOKEN:-}${GITHUB_TOKEN:-}" ]; then exec "$real" "$@"; fi
+case "${1:-} ${2:-}" in "auth token" | "auth status") ;; auth\ *) exec "$real" "$@" ;; esac
 
 owner='' previous=''
 for arg in "$@"; do
@@ -49,12 +51,20 @@ for file in "$HOME/.config/fnox/leases.toml" "$HOME/.config/fnox/leases.private.
 done
 # From / so that no project's fnox.toml takes part; the shims are for GUI apps.
 fnox() { (cd / && PATH="$PATH:$HOME/.local/share/mise/shims" command fnox "$@"); }
+lease() {
+  printf 'protocol=https\nhost=github.com\n\n' |
+    RUST_LOG=error fnox --non-interactive -c "$1" git-credential --backend "$2" get | sed -n 's/^password=//p'
+}
 if [ -n "$leases" ]; then
-  token=$(printf 'protocol=https\nhost=github.com\n\n' |
-    RUST_LOG=error fnox --non-interactive -c "$leases" git-credential --backend "$owner" get | sed -n 's/^password=//p')
+  token=$(lease "$leases" "$owner")
   [ -n "$token" ] || exit 1
 else
   token=$(fnox get "$(printf %s "$owner" | tr 'a-z-' 'A-Z_')" -P github 2>/dev/null) || token=''
+fi
+if [ -z "$token" ]; then
+  leases=$HOME/.config/fnox/leases.toml
+  first=$(sed -n 's/^\[leases\.\(.*\)\]$/\1/p' "$leases" 2>/dev/null | head -1)
+  [ -z "$first" ] || token=$(lease "$leases" "$first" 2>/dev/null) || token=''
 fi
 [ -z "$token" ] || export GH_TOKEN="$token"
 exec "$real" "$@"
