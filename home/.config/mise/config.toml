@@ -603,8 +603,3 @@ signing_key=$(ssh-keygen -y -f "$key_file" | cut -d" " -f1,2) || exit 1
 grep -F -- "$signing_key" "$signers_file" >/dev/null
 '''
 hint = "Run mise bootstrap --only dotfiles from ~/dotfiles and check ~/.config/git/allowed_signers."
-
-[doctor.checks.shell-secrets]
-description = "~/.config/zsh/local.zsh holds the exports that cannot be tracked"
-run = '[ -f "$HOME/.config/zsh/local.zsh" ]'
-hint = "Put the exports with tokens there, out of the password manager."
