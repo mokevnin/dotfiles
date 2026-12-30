@@ -212,9 +212,18 @@ run = "mise completion zsh --install || true"
 # brew — so brew has to show up before the packages. NONINTERACTIVE=1 keeps the
 # installer from waiting on Enter under --yes, but also makes it call `sudo -n`,
 # which never asks for a password, so `sudo -v` asks for it first.
+#
+# yc goes through brew itself: mise hands the cask's script the final path in the
+# Caskroom, then looks for the binary in its own staging directory and fails with
+# "binary artifact 'yandex-cloud-cli/bin/yc' was not found" (2026.12.21). A cask
+# installed by Homebrew mise counts as installed and leaves alone.
 [bootstrap.hooks.pre-packages]
-description = "Install Homebrew unless it is already there"
-run = 'command -v brew >/dev/null 2>&1 || [ -x /opt/homebrew/bin/brew ] || [ -x /usr/local/bin/brew ] || { sudo -v && NONINTERACTIVE=1 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"; }'
+description = "Install Homebrew and the cask mise cannot install, unless they are already there"
+run = '''
+command -v brew >/dev/null 2>&1 || [ -x /opt/homebrew/bin/brew ] || [ -x /usr/local/bin/brew ] || { sudo -v && NONINTERACTIVE=1 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"; }
+brew=$(command -v brew || ls /opt/homebrew/bin/brew /usr/local/bin/brew 2>/dev/null | head -1)
+[ -d "$("$brew" --prefix)/Caskroom/yandex-cloud-cli/.metadata" ] || "$brew" install --cask --yes yandex-cloud-cli
+'''
 
 # Several GUI apps (Slack, Telegram, WhatsApp, Zoom, NordVPN) were installed by
 # hand and sit in /Applications without a brew receipt. adopt takes such an
@@ -257,7 +266,7 @@ homebrew_metadata = true
 "brew-cask:nordvpn" = "latest"
 "brew-cask:session-manager-plugin" = "latest"  # the aws-cli needs it for `aws ssm start-session`
 "brew-cask:gcloud-cli" = "latest"
-"brew-cask:yandex-cloud-cli" = "latest"      # yc
+"brew-cask:yandex-cloud-cli" = "latest"      # yc, installed by the pre-packages hook
 
 # Only the plugin files are used — git, vi-mode and eza are sourced directly by
 # rc.zsh. The framework around them (themes, plugins=(), the updater) is not
