@@ -24,10 +24,11 @@ task.ls_global = false
 # a mise.toml every shimmed tool failed. skip runs it with the global config
 # and a warning instead; nothing of the untrusted file applies until `mise trust`.
 shims.untrusted_config = "skip"
-# A toolset this size on "latest" means dozens of requests to api.github.com,
-# where the anonymous limit is 60 per hour — hence the 429s on upgrade. The token
-# comes from gh and is not kept in the repo; if gh is not authenticated yet
-# (fresh machine), mise just warns and goes on anonymously.
+# Versions and attestations come from mise-versions.jdx.dev. When that host fails
+# mise asks api.github.com, where the anonymous limit is 60 per hour, too few for
+# a toolset this size on "latest". The token for that case comes from gh and is
+# not kept in the repo; until gh is authenticated (fresh machine) mise goes on
+# anonymously.
 # gh itself is installed by mise and only its shim is on PATH, so the shim calls
 # mise, which calls this command again — a fork bomb (~3300 processes once).
 # The guard variable makes the nested call return empty instead of recursing.

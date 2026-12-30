@@ -8,7 +8,7 @@ packages, git repos, dotfile symlinks, login shell and tools.
 
 ## A new mac, from scratch
 
-Five steps. You will be asked for a password twice — that is normal, it is
+Four steps. You will be asked for a password twice — that is normal, it is
 spelled out below where.
 
 ### 1. Xcode Command Line Tools
@@ -20,17 +20,7 @@ the GUI installer. Better to launch it up front and wait:
 xcode-select --install
 ```
 
-### 2. Get a GitHub token
-
-`[tools]` is almost entirely on `latest`, so mise goes to `api.github.com` for
-versions, where anonymous access gets 60 requests per hour — not enough for a
-toolset this size. Normally the token comes from `gh`
-(`github.credential_command` in `[settings]`), but on a fresh machine `gh` is not
-authenticated yet, so for the first run the token has to be pulled out of the password
-manager by hand (from a phone or the web). Without a token bootstrap does not fail, but it drowns in `429`s and
-retries.
-
-### 3. Clone over https
+### 2. Clone over https
 
 There are no ssh keys on a new machine yet, so not `git@`:
 
@@ -41,10 +31,9 @@ cd ~/dotfiles
 
 It stays on https: `.gitconfig` turns the ssh addresses of GitHub into https ones.
 
-### 4. Run it
+### 3. Run it
 
 ```sh
-export GITHUB_TOKEN=…   # from step 2
 make install
 ```
 
@@ -52,6 +41,13 @@ make install
 --yes`. Nothing has to be on the machine beforehand. Run it **from
 `~/dotfiles`** — why, is explained below in "What lives where". The `--yes` flag
 is also what keeps mise from asking whether you trust the config.
+
+No GitHub token is needed: mise takes the versions and the attestations from its
+own host, [mise-versions](https://mise-versions.jdx.dev), and the archives do not
+count against the API limit. The logins come after the install, see
+[below](#what-is-left-to-do-by-hand). Only when that host is down does mise ask
+`api.github.com`, where anonymous access gets 60 requests per hour. On a `403` or
+`429` run `make install` again later: what is installed is skipped.
 
 What happens, in order:
 
@@ -68,13 +64,13 @@ What happens, in order:
 | `[bootstrap.macos]` | the preferences that were changed on this machine by hand: Dock on the left and hidden, tap to click, every text substitution off, screenshots into `~/Downloads/Screenshots`. Only these — anything still at the macOS default is deliberately not declared. Neither Dock nor Finder is restarted, so `killall Dock` afterwards |
 | `mise install` | the whole toolset. The longest part |
 
-If mise is already on the machine, steps 3–4 collapse into a single command:
+If mise is already on the machine, steps 2–3 collapse into a single command:
 
 ```sh
 mise bootstrap --from https://github.com/mokevnin/dotfiles.git --from-dir ~/dotfiles --config-dir home/.config/mise --yes
 ```
 
-### 5. A new shell
+### 4. A new shell
 
 ```sh
 exec zsh
