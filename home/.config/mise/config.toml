@@ -24,6 +24,9 @@ task.ls_global = false
 # a mise.toml every shimmed tool failed. skip runs it with the global config
 # and a warning instead; nothing of the untrusted file applies until `mise trust`.
 shims.untrusted_config = "skip"
+# This repository and its private half, by the link and by the clone: a new machine
+# needs no `mise trust` for them.
+trusted_config_paths = ["~/dotfiles", "~/.config/mise", "~/projects/mokevnin/workspace"]
 # Versions and attestations come from mise-versions.jdx.dev. When that host fails
 # mise asks api.github.com, where the anonymous limit is 60 per hour, too few for
 # a toolset this size on "latest". The token for that case comes from gh and is
@@ -246,7 +249,7 @@ homebrew_metadata = true
 "brew:sox" = "latest"
 "brew:tmux" = "latest"                    # overmind runs the Procfile in a tmux session and does not pull it in
 "brew:git-lfs" = "latest"                 # the lfs filter is set up in .gitconfig
-"brew:git-credential-oauth" = "latest"    # logs git in to GitLab through the browser, see .gitconfig
+"brew:git-credential-oauth" = "latest"    # logs git in through the browser, see the private half of .gitconfig
 "brew-cask:ghostty" = "latest"
 "brew-cask:rex-app" = "latest"            # terminal, settings.shared.json has its Claude Code hook
 "brew-cask:orbstack" = "latest"           # the docker daemon; docker-cli is useless without one
@@ -276,7 +279,7 @@ homebrew_metadata = true
 # point.
 [bootstrap.repos]
 "~/.oh-my-zsh" = { url = "https://github.com/ohmyzsh/ohmyzsh.git", ref = "master", depth = 1 }
-# The private half of this config: the list of projects to clone. conf.d/workspace
+# The private half of this config: accounts, projects to clone. conf.d/workspace
 # next to this file is a link into it, so mise reads it as a part of the global
 # config once it is cloned. optional, because a new machine has no access yet: the
 # install goes on without it, and the next one after the login picks it up.
@@ -291,30 +294,18 @@ _.path = ["~/.local/libexec/gh-owner"]
 "~/.local/bin/claude-kirill" = "~/dotfiles/home/.local/bin/claude-kirill"
 "~/.local/bin/claude-kirill-mokevnin" = "~/dotfiles/home/.local/bin/claude-kirill-mokevnin"
 "~/.local/bin/codex-kirill" = "~/dotfiles/home/.local/bin/codex-kirill"
-# The global agent instructions, one file for every account of Claude and Codex:
-# the wrappers move CLAUDE_CONFIG_DIR and CODEX_HOME, and each directory needs
-# its own link. Codex reads the same text under the name AGENTS.md.
-"~/.claude/CLAUDE.md" = "~/dotfiles/home/.claude/CLAUDE.md"
-"~/.claude-kirill/CLAUDE.md" = "~/dotfiles/home/.claude/CLAUDE.md"
-"~/.claude-kirill-mokevnin/CLAUDE.md" = "~/dotfiles/home/.claude/CLAUDE.md"
 # The status line and the settings the wrappers pass to every account. The main
 # account has no wrapper, so there the same keys are merged into the file Claude
 # writes itself; prune takes a key out again once it is gone from the source.
 "~/.claude/statusline.sh" = "~/dotfiles/home/.claude/statusline.sh"
 "~/.claude/settings.shared.json" = "~/dotfiles/home/.claude/settings.shared.json"
 "~/.claude/settings.json/shared" = { source = "~/dotfiles/home/.claude/settings.shared.json", merge = true, prune = true }
-"~/.codex/AGENTS.md" = "~/dotfiles/home/.claude/CLAUDE.md"
-"~/.codex-kirill/AGENTS.md" = "~/dotfiles/home/.claude/CLAUDE.md"
 "~/.local/bin/git-credential-github-owner" = "~/dotfiles/home/.local/bin/git-credential-github-owner"
 "~/.local/libexec/gh-owner/gh" = "~/dotfiles/home/.local/libexec/gh-owner/gh"
-"~/.local/bin/yc-admin" = "~/dotfiles/home/.local/bin/yc-admin"
 "~/.local/bin/git-ssh-sign" = "~/dotfiles/home/.local/bin/git-ssh-sign"
-"~/.local/bin/mcp-gateway-headers" = "~/dotfiles/home/.local/bin/mcp-gateway-headers"
 "~/.config/fnox/leases.toml" = "~/dotfiles/home/.config/fnox/leases.toml"
-"~/.config/fnox/store-aws-key.sh" = "~/dotfiles/home/.config/fnox/store-aws-key.sh"
 "~/.config/nvim" = "~/dotfiles/home/.config/nvim"
 "~/.gitconfig" = "~/dotfiles/home/.gitconfig"
-"~/.config/git/allowed_signers" = "~/dotfiles/home/.config/git/allowed_signers"
 "~/.config/starship.toml" = "~/dotfiles/home/.config/starship.toml"
 # The whole shell config, ordering included, is one tracked file. ~/.zshrc is
 # reduced to the single line that sources it — mise creates the file if it does
@@ -605,33 +596,8 @@ run = [
 # tokens are still done by hand. These turn that checklist into something
 # runnable — `mise doctor project` reports what is still missing, while
 # `mise bootstrap status` covers only the declarative parts. Checks just inspect
-# state; mise never runs the hints.
-[doctor.checks.gh]
-description = "gh is logged in with a fine-grained token, and git keeps no other one"
-run = '''
-case "$(env -u GH_TOKEN -u GITHUB_TOKEN gh auth token)" in github_pat_*) ;; *) exit 1 ;; esac
-! printf 'protocol=https\nhost=github.com\n\n' | git credential-osxkeychain get 2>/dev/null | grep -q '^password='
-'''
-hint = "A browser login opens every repository. Revoke it at github.com/settings/applications, then see \"What is left to do by hand\" in README.md of ~/dotfiles."
-timeout = "10s"
-
-[doctor.checks.github-tokens]
-description = "every owner in the github profile of fnox has a token"
-run = '''
-cd /
-names=$(sed -n '/^\[profiles.github.secrets\]/,$ s/^\([A-Z_]*\) = .*/\1/p' "$HOME/.config/fnox/config.toml")
-[ -n "$names" ] || exit 1
-for name in $names; do fnox get "$name" -P github >/dev/null 2>&1 || { echo "no token: $name"; exit 1; }; done
-'''
-hint = "Make a fine-grained token for the owner and store it: `fnox set NAME --global -P github`."
-timeout = "10s"
-
-[doctor.checks.glab]
-description = "glab is logged in with a token that cannot read the account's keys"
-run = "glab api user >/dev/null 2>&1 && ! glab api user/keys >/dev/null 2>&1"
-hint = "Run `fnox exec -P gitlab-admin -- ~/dotfiles/home/.config/fnox/glab-everyday.sh`."
-timeout = "10s"
-
+# state; mise never runs the hints. The checks of the logins and tokens are in the
+# private half.
 [doctor.checks.commit-signing]
 description = "the ssh key of the Secure Enclave is in place and signs"
 run = 'echo probe | ~/.local/bin/git-ssh-sign -q -Y sign -n doctor -f "$HOME/.ssh/id_enclave" >/dev/null 2>&1'
@@ -652,9 +618,3 @@ hint = "Run mise bootstrap --only dotfiles from ~/dotfiles and check ~/.config/g
 description = "~/.config/zsh/local.zsh holds the exports that cannot be tracked"
 run = '[ -f "$HOME/.config/zsh/local.zsh" ]'
 hint = "Put the exports with tokens there, out of the password manager."
-
-[doctor.checks.npm-token]
-description = "npm.pkg.github.com accepts the token in ~/.npmrc"
-run = "cd / && npm whoami --registry=https://npm.pkg.github.com >/dev/null 2>&1"
-hint = "Make a classic GitHub token with read:packages alone and put it into ~/.npmrc, see README.md of ~/dotfiles."
-timeout = "10s"

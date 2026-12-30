@@ -43,10 +43,13 @@ if [ -z "$owner" ]; then
   owner=$(git remote get-url origin 2>/dev/null | sed -nE 's#^.*github\.com[:/]+([^/]+)/.*$#\1#p')
 fi
 owner=$(printf %s "${owner%%/*}" | tr '[:upper:]' '[:lower:]')
-leases=$HOME/.config/fnox/leases.toml
+leases=''
+for file in "$HOME/.config/fnox/leases.toml" "$HOME/.config/fnox/leases.private.toml"; do
+  [ -n "$owner" ] && grep -qxF "[leases.$owner]" "$file" 2>/dev/null && leases=$file
+done
 # From / so that no project's fnox.toml takes part; the shims are for GUI apps.
 fnox() { (cd / && PATH="$PATH:$HOME/.local/share/mise/shims" command fnox "$@"); }
-if [ -n "$owner" ] && grep -qxF "[leases.$owner]" "$leases" 2>/dev/null; then
+if [ -n "$leases" ]; then
   token=$(printf 'protocol=https\nhost=github.com\n\n' |
     RUST_LOG=error fnox --non-interactive -c "$leases" git-credential --backend "$owner" get | sed -n 's/^password=//p')
   [ -n "$token" ] || exit 1

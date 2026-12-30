@@ -4,7 +4,8 @@
 # A file of its own, not a part of config.toml: a new Mac needs it before it can clone
 # the repository with the rest of the fnox config, and `fnox exec` hands every lease it
 # knows to the command, which the admin profiles must not do. .gitconfig and
-# libexec/gh-owner/gh read it.
+# libexec/gh-owner/gh read it. Only the owner of that repository is here, the others are
+# in leases.private.toml, which comes with it.
 
 # The Keychain has the login already. An age provider without recipients keeps fnox
 # from writing the token to a file too: with no provider at all it would be plain text.
@@ -18,11 +19,5 @@ recipients = []
 [leases.mokevnin]
 type = "github-oauth"
 client_id = "Iv23liqOjxwWCoRkOQq7"
-env_var = "GH_TOKEN"
-duration = "8h"
-
-[leases.getsphericon]
-type = "github-oauth"
-client_id = "Iv23li8Hw864ExsTMJ0G"
 env_var = "GH_TOKEN"
 duration = "8h"

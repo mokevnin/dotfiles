@@ -1,6 +1,4 @@
 [user]
-	name = Kirill Mokevnin
-	email = mokevnin@gmail.com
 	signingkey = ~/.ssh/id_enclave
 
 [init]
@@ -27,39 +25,24 @@
 [url "https://github.com/"]
 	insteadOf = git@github.com:
 	insteadOf = ssh://git@github.com/
-[url "https://gitlab.hexlet.io/"]
-	insteadOf = git@gitlab.hexlet.io:
-	insteadOf = ssh://git@gitlab.hexlet.io/
 [credential "https://github.com"]
 	useHttpPath = true
 	helper =
 	helper = !~/.local/bin/git-credential-github-owner
 # An owner with a short-lived token (~/.config/fnox/leases.toml), served by fnox itself.
 # GH_TOKEN goes first, so `fnox exec -P admin -- git push` pushes with the admin token.
-[credential "https://github.com/getsphericon"]
-	helper =
-	helper = "!f() { [ \"$1\" != get ] || [ -z \"$GH_TOKEN\" ] || printf 'username=x-access-token\\npassword=%s\\n' \"$GH_TOKEN\"; }; f"
-	helper = !PATH=\"$PATH:$HOME/.local/share/mise/shims\" RUST_LOG=error fnox --non-interactive -c ~/.config/fnox/leases.toml git-credential --backend getsphericon
 [credential "https://github.com/mokevnin"]
 	helper =
 	helper = "!f() { [ \"$1\" != get ] || [ -z \"$GH_TOKEN\" ] || printf 'username=x-access-token\\npassword=%s\\n' \"$GH_TOKEN\"; }; f"
 	helper = !PATH=\"$PATH:$HOME/.local/share/mise/shims\" RUST_LOG=error fnox --non-interactive -c ~/.config/fnox/leases.toml git-credential --backend mokevnin
-# GitLab: every machine logs in by itself, once, in the browser. The token reads and
-# writes code and nothing else; the Keychain keeps it, and it is renewed without a
-# question. The client id is public, it only names the application.
-[credential "https://gitlab.hexlet.io"]
-	helper =
-	helper = osxkeychain
-	helper = !PATH=\"$PATH:/opt/homebrew/bin\" git-credential-oauth
-	username = oauth2
-	oauthClientId = 77003ae83cf9267599a1a651f5f476c13318ba23d567b9d1ac249812ca1ed375
-	oauthScopes = read_repository write_repository
-	oauthAuthURL = /oauth/authorize
-	oauthTokenURL = /oauth/token
-	oauthDeviceAuthURL = /oauth/authorize_device
 # gh comes from mise, hence no absolute path
 [credential "https://gist.github.com"]
 	helper =
 	helper = !gh auth git-credential
 [credential "https://git.heroku.com"]
 	helper = !heroku git:credentials
+
+# Who commits, and the servers and owners that are nobody else's business: from the
+# private repository. git passes over the file while it is not there.
+[include]
+	path = ~/.config/git/private

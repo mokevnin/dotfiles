@@ -36,7 +36,7 @@ setup:
 	cd / && RUST_LOG=error $(HOME)/.local/share/mise/shims/fnox -c $(HOME)/.config/fnox/leases.toml lease create --all
 	GIT_TERMINAL_PROMPT=0 $(MISE) bootstrap repos apply --skip-dirty --yes
 	$(MISE) dotfiles apply --yes
-	$(MISE) -C $(WORKSPACE) trust --all --yes
+	cd / && RUST_LOG=error $(HOME)/.local/share/mise/shims/fnox -c $(HOME)/.config/fnox/leases.private.toml lease create --all
 	$(MISE) -C $(WORKSPACE) run --yes join
 	GIT_TERMINAL_PROMPT=0 $(MISE) bootstrap repos apply --skip-dirty --yes
 

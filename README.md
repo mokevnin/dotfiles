@@ -85,30 +85,16 @@ The repo describes the machine, but not the accounts. These will not show up on
 their own:
 
 - the ssh key, see [below](#the-ssh-key)
-- the GitHub logins: `make setup` opens the browser for the owners in
-  `~/.config/fnox/leases.toml`. Each has a GitHub App with the device flow on,
-  installed on chosen repositories, and a section in `.gitconfig`. The owners in the
-  `github` profile of fnox still have a fine-grained token each. A repository that
-  none of them opens is reached with `fnox exec -P admin -- git ...` and Touch ID
-- the login `gh` falls back to outside a repository:
-  `gh auth login --with-token` with a fine-grained token. Not through the
-  browser: that token is broader than needed
-- the login of `glab`, after the `gitlab-admin` token below is in place:
-  `fnox exec -P gitlab-admin -- ~/dotfiles/home/.config/fnox/glab-everyday.sh`
+- the GitHub logins: `make setup` opens the browser for them
+- the other logins and tokens: the README of the private
+  [workspace](#the-private-half) has the list
+- exports with tokens go to `~/.config/zsh/local.zsh`, the one shell file that is
+  deliberately untracked, sourced last by `rc.zsh`: this repo is public
 - logins: claude, codex
 - the mise plugin of Claude Code, once per account: plugins live in the config
   directory of each one, so repeat it with the `claude-kirill*` wrappers. It gives
   the agent's shell commands the tools and `[env]` of the project they run in:
   `claude plugin install mise --marketplace https://mise.jdx.dev/claude-code/marketplace.json`
-- tokens: `//npm.pkg.github.com/:_authToken=` in `~/.npmrc`, a classic GitHub token
-  with `read:packages` alone, since GitHub Packages takes no fine-grained ones.
-  Publishing to npmjs has the `npm` profile of fnox. The rest goes to
-  `~/.config/zsh/local.zsh` — the one shell file that is deliberately untracked,
-  sourced last by `rc.zsh`. This repo is public, so nothing secret can live in
-  it; `local.zsh` is where such exports go instead
-- admin access, behind Touch ID. The profiles are in `~/.config/fnox/config.toml`,
-  which comes from the private repository: `fnox set NAME --global -P PROFILE` asks
-  for a value
 - `~/.kube`, `~/.docker` and the rest of the client state
 - the first launch of OrbStack and 1Password — they will ask for system
   permissions
@@ -228,13 +214,14 @@ The repository is public, so `dotfiles add` is the one place a secret could leak
 in here: the command copies the whole file. Look at what actually arrived before
 committing. Tokens and keys are not kept here and must not be — they belong in
 the password manager or the Keychain. `user.signingkey` in `.gitconfig` is just a path to a
-reference to the key; the public half is in `home/.config/git/allowed_signers` and at
+reference to the key; the public half is at
 <https://github.com/mokevnin.keys>.
 
 ## The private half
 
-What should not be public is in a private repository, `workspace`: for now the
-list of projects to clone. It is an ordinary mise config, and
+What should not be public is in a private repository, `workspace`: who
+commits, the logins and what they open, the instructions of the agents, the list of
+projects to clone. It is an ordinary mise config, and
 `home/.config/mise/conf.d/workspace` is a link to its clone, so mise reads it as a
 part of the global one. While the clone is not there the link leads nowhere and
 mise passes over it.
@@ -251,9 +238,8 @@ To add a project: a line in `workspace`, then `mise bootstrap repos apply
 ## The ssh key
 
 Every machine has a key of its own, made inside the Secure Enclave: it cannot be
-copied off the Mac. It only signs the commits. git goes to GitHub and to GitLab
-over https, see `.gitconfig`; the first use of GitLab opens the browser for a
-login, and nothing has to be copied from another machine.
+copied off the Mac. It only signs the commits. git goes over https,
+see `.gitconfig`, with a login in the browser, and nothing has to be copied from another machine.
 
 ```sh
 sc_auth create-ctk-identity -l ssh -k p-256-ne -t none
@@ -264,8 +250,8 @@ mv id_ecdsa_sk_rk_ssh ~/.ssh/id_enclave && mv id_ecdsa_sk_rk_ssh.pub ~/.ssh/id_e
 Then add `~/.ssh/id_enclave.pub`, for signing only:
 
 - to GitHub as a **Signing Key**
-- to GitLab with the usage type **Signing**
-- to `home/.config/git/allowed_signers`, next to the older keys, which still verify
+- to the other git servers in use, for signing as well
+- to `git/allowed_signers` in `workspace`, next to the older keys, which still verify
   the older commits
 
 ## VIM
