@@ -26,15 +26,19 @@ export PATH := $(HOME)/.local/bin:$(BREW_PREFIX)/bin:$(PATH)
 install: mise
 	GIT_TERMINAL_PROMPT=0 $(HOME)/.local/bin/mise bootstrap --skip-dirty --from "$$(git config --get remote.origin.url)" --from-dir $(CURDIR) --config-dir home/.config/mise --yes
 
-# The accounts, after `install`: the GitHub logins in the browser, then the private
-# repository, then what it lists and links. The second `apply` is not a mistake: the
-# list is in the repository that the first one clones. Safe to repeat.
+# The accounts, after `install`: the GitHub logins in the browser, the private
+# repository with the links it declares, the keys of this machine for the secrets in
+# it, and the projects it lists. Safe to repeat, and on a new machine it is run twice:
+# the secrets open after another machine has let this one in, see its README.
 MISE := $(HOME)/.local/bin/mise
+WORKSPACE := $(HOME)/projects/mokevnin/workspace
 setup:
 	cd / && RUST_LOG=error $(HOME)/.local/share/mise/shims/fnox -c $(HOME)/.config/fnox/leases.toml lease create --all
 	GIT_TERMINAL_PROMPT=0 $(MISE) bootstrap repos apply --skip-dirty --yes
-	GIT_TERMINAL_PROMPT=0 $(MISE) bootstrap repos apply --skip-dirty --yes
 	$(MISE) dotfiles apply --yes
+	$(MISE) -C $(WORKSPACE) trust --all --yes
+	$(MISE) -C $(WORKSPACE) run --yes join
+	GIT_TERMINAL_PROMPT=0 $(MISE) bootstrap repos apply --skip-dirty --yes
 
 # The same installer, and the same NONINTERACTIVE=1, as
 # [bootstrap.hooks.pre-packages] in mise.toml — that hook covers the path where
