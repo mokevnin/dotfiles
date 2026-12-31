@@ -171,9 +171,9 @@ upstream change ever breaks a plugin, pin `ref` to a tag.
 
 Completions come from mise: in an activated shell it registers those of its tools
 and asks the version active in the current directory for the script on the first
-Tab. The tools its registry does not cover are in `[completions]` of the config;
-`hyperfine` and `zoxide` ship theirs as files, which `rc.zsh` puts on `fpath`
-next to mise's own `_mise`. Nothing is generated at startup or after an upgrade.
+Tab. The tools its registry does not cover are in `[completions]` of the config.
+mise's own `_mise` is a file, which `rc.zsh` puts on `fpath`. Nothing is generated
+at startup or after an upgrade.
 
 ## What lives where
 
