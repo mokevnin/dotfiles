@@ -111,7 +111,7 @@ mise bootstrap --dry-run     # see what would change
 mise bootstrap status        # state of every declarative part
 mise bootstrap --only tools  # apply just one part
 mise upgrade                 # update the [tools] half only
-mise run upgrade             # update everything: mise, the tools and the brew side
+mise run upgrade             # update everything: mise, the tools, oh-my-zsh and the brew side
 mise run clean               # drop global caches, unused versions and old logs
 mise run lint                # repo linters from .mise.toml (run it inside this repo)
 mise run setup               # git hooks from hk.pkl: pre-push runs the same lint

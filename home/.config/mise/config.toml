@@ -463,7 +463,7 @@ mode = "0755"
 # unchanged"). So brew is the only thing that upgrades the brew side, and this
 # task calls it directly.
 [tasks.upgrade]
-description = "update mise, its tools and everything Homebrew installed"
+description = "update mise, its tools, oh-my-zsh and everything Homebrew installed"
 run = [
   # First, so that the steps below already run on the new version.
   "mise self-update --yes || echo 'mise self-update failed, continuing'",
@@ -480,6 +480,9 @@ run = [
   # The links in skills.global_dirs name a tool version, so they follow upgrades
   # only when synced. -C ~ keeps a project's skills out of it.
   "mise -C ~ skills sync --global --prune || echo 'skills sync failed, continuing'",
+  # The zsh plugin files, see [bootstrap.repos]. Only this clone: the projects listed
+  # there are updated by hand.
+  "mise -C ~ bootstrap repos update --yes --skip-dirty '~/.oh-my-zsh' || echo 'oh-my-zsh update failed, continuing'",
   # Known advisories (OSV.dev) in the versions now installed. Tools on "latest"
   # just got whatever fix exists, so what this mostly catches is the pinned ones
   # — node and the python kept for uv (java and ruby have no advisory source in
