@@ -20,15 +20,10 @@ export PATH="$HOME/.local/bin:$PATH:$HOME/.local/share/mise/shims"
 eval "$("$HOME/.local/bin/mise" activate zsh)"
 
 # Completions. mise registers those of its tools by itself, once compdef exists;
-# the few it does not know are in [completions] of its config. What is left are
-# files, which only have to be on fpath before compinit reads it: mise's own
-# (`mise completion zsh --install`) and those hyperfine and zoxide ship.
-fpath=(
-  "$HOME/.local/share/zsh/site-functions"
-  "$HOME"/.local/share/mise/installs/hyperfine/latest/*/autocomplete(N)
-  "$HOME"/.local/share/mise/installs/zoxide/latest/completions(N)
-  $fpath
-)
+# the few it does not know are in [completions] of its config. What is left is
+# mise's own, a file (`mise completion zsh --install`) that has to be on fpath
+# before compinit reads it.
+fpath=("$HOME/.local/share/zsh/site-functions" $fpath)
 
 # oh-my-zsh used to be the only thing calling compinit. Without this line a
 # fresh machine has no completion at all.

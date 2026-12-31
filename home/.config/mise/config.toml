@@ -198,8 +198,7 @@ yt-dlp = { version = "latest", rename_exe = "yt-dlp" }
 
 # Completions. mise registers them itself in an activated shell, for the version
 # active in the current directory. Its registry covers most of the tools above;
-# the ones it misses are declared here. hyperfine and zoxide ship theirs as files,
-# which rc.zsh puts on fpath.
+# the ones it misses are declared here.
 [completions]
 fnox = { run = "fnox completion {shell}", shells = ["bash", "zsh", "fish"] }
 
