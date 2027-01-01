@@ -200,7 +200,7 @@ zoxide = "latest"               # smart cd
 aws-cli = { version = "latest", symlink_bins = "true" }
 "npm:sentry" = "latest"
 yt-dlp = { version = "latest", rename_exe = "yt-dlp" }
-"github:jdx/fnox" = { version = "1.55.0", asset_pattern = "fnox-touch-id-aarch64-apple-darwin.zip", strip_components = "0", bin_path = "Fnox.app/Contents/MacOS" }
+"github:jdx/fnox" = { version = "latest", asset_pattern = "fnox-touch-id-aarch64-apple-darwin.zip", strip_components = "0", bin_path = "Fnox.app/Contents/MacOS" }
 
 # Completions. mise registers them itself in an activated shell, for the version
 # active in the current directory. Its registry covers most of the tools above;
