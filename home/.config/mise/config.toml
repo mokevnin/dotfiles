@@ -84,8 +84,8 @@ global_dirs = [
 # a tool runs through its shim, which starts mise and reads the config every time.
 # A static one starts the global version directly and goes through mise only in
 # projects that declare the tool. It does not set [env], so it is only for the
-# native tools called all the time that need nothing from there. After a hand
-# edit of this list: `mise reshim`.
+# native tools called all the time that need nothing from there. `mise install`
+# and `mise bootstrap` apply a change of this list.
 [tools]
 # languages / runtimes
 go = "latest"
