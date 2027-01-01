@@ -80,6 +80,12 @@ global_dirs = [
   "~/.claude-kirill-mokevnin/skills",
 ]
 
+# shim = "static": outside a shell with `mise activate` (agents, editors, scripts)
+# a tool runs through its shim, which starts mise and reads the config every time.
+# A static one starts the global version directly and goes through mise only in
+# projects that declare the tool. It does not set [env], so it is only for the
+# native tools called all the time that need nothing from there. After a hand
+# edit of this list: `mise reshim`.
 [tools]
 # languages / runtimes
 go = "latest"
@@ -127,10 +133,10 @@ docker-compose = "latest"
 duf = "latest"                 # replaces df
 dust = "latest"                # replaces du
 eza = "latest"                 # replaces ls
-fd = "latest"
+fd = { version = "latest", shim = "static" }
 fzf = "latest"                 # ctrl-r history search, ctrl-t file picker, alt-c cd
 gdu = "latest"                 # replaces ncdu
-gh = "latest"
+gh = { version = "latest", shim = "static" }
 glab = "latest"
 glow = "latest"                # markdown in the terminal
 # Projects pin their own versions of these two; the global entry is what lets
@@ -140,7 +146,7 @@ hyperfine = "latest"           # command benchmarks
 helm = "latest"
 # git hooks from hk.pkl (pre-push runs `mise run lint` here); pkl evaluates it
 hk = "latest"
-jq = "latest"
+jq = { version = "latest", shim = "static" }
 just = "latest"
 k9s = "latest"
 kubectl = "latest"
@@ -157,7 +163,7 @@ overmind = "latest"
 pitchfork = "latest"
 pandoc = "latest"
 pkl = "latest"
-ripgrep = "latest"
+ripgrep = { version = "latest", shim = "static" }
 "aqua:boyter/scc" = "latest"     # code statistics
 sd = "latest"                   # replaces gnu-sed
 starship = "latest"             # prompt, configured by starship.toml
@@ -179,7 +185,7 @@ typos = "latest"                # spelling, the repo is english-only
 uv = "latest"
 watchexec = "latest"            # runs a command on file changes
 xh = "latest"                   # replaces httpie
-yq = "latest"
+yq = { version = "latest", shim = "static" }
 zoxide = "latest"               # smart cd
 # Google's own launcher: it downloads gwscli from dl.google.com on the first run
 # and looks for a newer one once a day, so the version here is of the launcher.
@@ -462,7 +468,7 @@ mode = "0755"
 # unchanged"). So brew is the only thing that upgrades the brew side, and this
 # task calls it directly.
 [tasks.upgrade]
-description = "update mise, its tools, oh-my-zsh and everything Homebrew installed"
+description = "update mise, its tools, its Claude Code plugin, oh-my-zsh and everything Homebrew installed"
 run = [
   # First, so that the steps below already run on the new version.
   "mise self-update --yes || echo 'mise self-update failed, continuing'",
@@ -479,6 +485,15 @@ run = [
   # The links in skills.global_dirs name a tool version, so they follow upgrades
   # only when synced. -C ~ keeps a project's skills out of it.
   "mise -C ~ skills sync --global --prune || echo 'skills sync failed, continuing'",
+  # The mise plugin of every Claude account, installed by `make setup`. Claude does
+  # not update plugins of this marketplace on its own.
+  '''
+  for claude in claude claude-kirill claude-kirill-mokevnin; do
+    env -u CLAUDE_CONFIG_DIR -u CLAUDECODE "$claude" plugin marketplace update mise </dev/null &&
+      env -u CLAUDE_CONFIG_DIR -u CLAUDECODE "$claude" plugin update mise@mise </dev/null ||
+      echo "$claude: the mise plugin was not updated, continuing"
+  done
+  ''',
   # The zsh plugin files, see [bootstrap.repos]. Only this clone: the projects listed
   # there are updated by hand.
   "mise -C ~ bootstrap repos update --yes --skip-dirty '~/.oh-my-zsh' || echo 'oh-my-zsh update failed, continuing'",
