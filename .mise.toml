@@ -32,19 +32,8 @@ run = [
 
 [tasks.setup]
 description = "install the git hooks from hk.pkl (pre-push runs lint)"
-run = [
-  "hk install",
-  # Off a terminal (an agent's push) hk prints a progress line per file, ~8K a
-  # push; --quiet keeps only failures. hk reads quiet from its flags alone, not
-  # from env, git config or hk.pkl, so it goes into the hook command itself.
-  '''
-  cmd=$(git config hook.hk-pre-push.command)
-  case $cmd in
-    *--quiet*) ;;
-    *) git config hook.hk-pre-push.command "$cmd \$([ -t 2 ] || echo --quiet)" ;;
-  esac
-  ''',
-]
+# hk.quiet: only failures are printed, the progress is ~8K a push in an agent's context.
+run = ["hk install", "git config --local hk.quiet true"]
 
 # The recurring "what is new in mise for us": min_version in the global config
 # marks the release it was last brought up to date with. Prints every release

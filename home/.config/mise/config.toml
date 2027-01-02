@@ -4,11 +4,10 @@
 # mise.toml at the repo root is a symlink back here, for CI: there the repo is
 # a plain project and mise finds its config through that file.
 #
-# Fresh machine:   mise bootstrap --from https://github.com/mokevnin/dotfiles.git --from-dir ~/dotfiles --config-dir home/.config/mise --yes
-# (over https — there are no ssh keys on a new machine yet; run bootstrap from ~/dotfiles)
-# Already cloned:  mise bootstrap --yes
+# Fresh machine:   the one command in README.md, it installs mise and runs bootstrap
+# Already cloned:  mise bootstrap --yes, from ~/dotfiles
 
-min_version = "2026.12.23"
+min_version = "2027.1.0"
 
 [settings]
 idiomatic_version_file_enable_tools = []
@@ -45,11 +44,6 @@ minimum_release_age = "24h"
 # fix for yesterday's build is itself a release, so a day of waiting means
 # running a known-worse version. The exclude is matched by the [tools] name.
 minimum_release_age_excludes = ["claude-code", "codex"]
-# The aqua registry is baked in when mise itself is built, so a packaging fix
-# lands only with the next mise release — difftastic 0.71.0 renamed its assets
-# and every install failed until then. Fetching the registry instead costs one
-# request per unresolved tool and keeps upstream fixes arriving on their own.
-aqua.baked_registry = false
 dotfiles.root = "~/dotfiles/home"
 dotfiles.default_mode = "symlink"
 # For `mise daemons`: projects are moving their dev services off
@@ -197,9 +191,9 @@ zoxide = "latest"               # smart cd
 "npm:neovim" = "latest"
 "npm:markdown-toc" = "latest"
 "gem:neovim" = "latest"
-aws-cli = { version = "latest", symlink_bins = "true" }
+aws-cli = "latest"
 "npm:sentry" = "latest"
-yt-dlp = { version = "latest", rename_exe = "yt-dlp" }
+yt-dlp = "latest"
 "github:jdx/fnox" = { version = "latest", asset_pattern = "fnox-touch-id-aarch64-apple-darwin.zip", strip_components = "0", bin_path = "Fnox.app/Contents/MacOS" }
 
 # Completions. mise registers them itself in an activated shell, for the version
@@ -234,10 +228,11 @@ if ! [ -s "$spell/ru.utf-8.spl" ] || ! [ -s "$spell/ru.utf-8.sug" ]; then
 fi
 '''
 
-# mise cannot install Homebrew itself, and it installs brew:/brew-cask: through
-# brew — so brew has to show up before the packages. NONINTERACTIVE=1 keeps the
-# installer from waiting on Enter under --yes, but also makes it call `sudo -n`,
-# which never asks for a password, so `sudo -v` asks for it first.
+# mise installs brew:/brew-cask: by itself. Homebrew is here to upgrade them, see
+# homebrew_metadata below, which needs it in place before the packages.
+# NONINTERACTIVE=1 keeps the installer from waiting on Enter under --yes, but also
+# makes it call `sudo -n`, which never asks for a password, so `sudo -v` asks for
+# it first.
 [bootstrap.hooks.pre-packages]
 description = "Install Homebrew unless it is already there"
 run = 'command -v brew >/dev/null 2>&1 || [ -x /opt/homebrew/bin/brew ] || [ -x /usr/local/bin/brew ] || { sudo -v && NONINTERACTIVE=1 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"; }'
@@ -248,10 +243,11 @@ run = 'command -v brew >/dev/null 2>&1 || [ -x /opt/homebrew/bin/brew ] || [ -x 
 [bootstrap.brew]
 adopt = true
 # Write Homebrew's cask metadata for casks that mise installs, so brew outdated,
-# brew upgrade and brew doctor recognise them (needs mise 2026.10.20+).
+# brew upgrade and brew doctor recognise them.
 homebrew_metadata = true
 
-# System packages. brew:/brew-cask: are installed by mise, but through Homebrew itself.
+# System packages. mise installs brew:/brew-cask: into Homebrew's prefix without
+# calling brew.
 # Only what the whole machine uses: a package one project needs (a database, a
 # library) is declared in the mise.toml of that project.
 [bootstrap.packages]
@@ -472,11 +468,6 @@ description = "update mise, its tools, its Claude Code plugin, oh-my-zsh and eve
 run = [
   # First, so that the steps below already run on the new version.
   "mise self-update --yes || echo 'mise self-update failed, continuing'",
-  # With aqua.baked_registry = false, mise compiles the fetched registry into a
-  # cache that a newer mise may fail to decode even when the format directory
-  # stays the same — after the move to 2026.9.16 every aqua tool went missing.
-  # The sources stay, so the next lookup recompiles locally.
-  "rm -rf \"$(mise cache path)/aqua-registry/compiled\"",
   # --global: only the tools declared here, whatever project the task runs from.
   "mise upgrade --global",
   # The agent skills of the dotfiles repo, declared in its .mise.toml; a
@@ -609,10 +600,6 @@ run = [
   "rm -rf \"$HOME/.cache/aube\" \"$HOME/.cache/gh\"",
   # Downloaded tool archives and version lists (5G); mise prune keeps them.
   "mise cache clear || echo 'mise cache clear failed, continuing'",
-  # That also takes the aqua registry and each tool's cached bin paths, and the
-  # shell hook runs in prefer-offline mode, so every prompt would warn about
-  # every aqua tool. An online lookup fetches the registry and refills the cache.
-  "mise bin-paths >/dev/null || echo 'mise bin-paths failed, continuing'",
   # Every dependency version a gradle or dotnet build ever fetched (4G, 2G);
   # the next build downloads what it needs.
   "rm -rf \"$HOME/.gradle/caches\" \"$HOME/.nuget/packages\"",
@@ -626,7 +613,8 @@ run = [
 # private half.
 [doctor.checks.commit-signing]
 description = "the ssh key of the Secure Enclave is in place and signs"
-run = 'echo probe | ~/.local/bin/git-ssh-sign -q -Y sign -n doctor -f "$HOME/.ssh/id_enclave" >/dev/null 2>&1'
+run = 'echo probe | ~/.local/bin/git-ssh-sign -q -Y sign -n doctor -f "$HOME/.ssh/id_enclave" >/dev/null'
+show_output = true                   # the reason ssh-keygen gives; the signature itself is dropped
 hint = "Make a key for this machine, see \"The ssh key\" in README.md of ~/dotfiles."
 
 [doctor.checks.commit-verification]

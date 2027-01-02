@@ -8,54 +8,45 @@ packages, git repos, dotfile symlinks, login shell and tools.
 
 ## A new mac, from scratch
 
-Four steps. You will be asked for a password twice — that is normal, it is
-spelled out below where.
+Three steps. Homebrew and the `pkg` casks ask for a password.
 
 ### 1. Xcode Command Line Tools
 
-On a clean macOS `git` and `make` are stubs, so the very first command pops up
-the GUI installer. Better to launch it up front and wait:
+On a clean macOS `git` is a stub, so the very first clone pops up the GUI
+installer. Better to launch it up front and wait:
 
 ```sh
 xcode-select --install
 ```
 
-### 2. Clone over https
-
-There are no ssh keys on a new machine yet, so not `git@`:
+### 2. Run it
 
 ```sh
-git clone https://github.com/mokevnin/dotfiles.git ~/dotfiles
-cd ~/dotfiles
+curl -fsSL https://mise.run | GIT_TERMINAL_PROMPT=0 MISE_SELF_UPDATE_MINIMUM_RELEASE_AGE=0s sh -s -- \
+  bootstrap --from mokevnin/dotfiles --from-dir ~/dotfiles --config-dir home/.config/mise --yes
 ```
 
-It stays on https: `.gitconfig` turns the ssh addresses of GitHub into https ones.
+It installs mise, clones this repository into `~/dotfiles`, links `~/.config/mise`
+to it and applies the config. The clone goes over https and stays on it: there are no
+ssh keys on a new machine yet, and `.gitconfig` turns the ssh addresses of GitHub
+into https ones. The `--yes` flag is also what keeps mise from asking whether you
+trust the config.
 
-### 3. Run it
-
-```sh
-make install
-```
-
-`make install` = install Homebrew, install mise, and run `mise bootstrap
---yes` with the `--config-dir` that links `~/.config/mise` to the repo. Nothing has to be on the machine beforehand. Run it **from
-`~/dotfiles`** — why, is explained below in "What lives where". The `--yes` flag
-is also what keeps mise from asking whether you trust the config.
+With the repository already cloned, `make install` from `~/dotfiles` does the same.
 
 No GitHub token is needed: mise takes the versions and the attestations from its
 own host, [mise-versions](https://mise-versions.jdx.dev), and the archives do not
 count against the API limit. The logins come after the install, see
 [below](#what-is-left-to-do-by-hand). Only when that host is down does mise ask
 `api.github.com`, where anonymous access gets 60 requests per hour. On a `403` or
-`429` run `make install` again later: what is installed is skipped.
+`429` run `make install` later: what is installed is skipped.
 
 What happens, in order:
 
 | | |
 |---|---|
-| `brew` target | installs Homebrew if it is missing — **asks for a password** |
-| `mise` target | the official binary from [mise.run](https://mise.run), into `~/.local/bin`. It updates itself once a day, see `[settings.self_update]` |
-| `pre-packages` hook | the same Homebrew installer, for the case where bootstrap is run without the Makefile. Here brew already exists, so it does nothing |
+| the installer | the official binary of mise from [mise.run](https://mise.run), into `~/.local/bin`. It updates itself once a day, see `[settings.self_update]` |
+| `pre-packages` hook | installs Homebrew if it is missing — **asks for a password** |
 | `[bootstrap.packages]` | brew formulae and casks, GUI apps included. `pkg` casks (`zoom`, `nordvpn`, `session-manager-plugin`) go through `installer(8)` and **ask for a password** |
 | `[bootstrap.directories]` | creates `~/Downloads/Screenshots`, the folder the screenshot preference below points at. macOS does not create it, and a screenshot taken into a missing folder goes nowhere |
 | `[bootstrap.repos]` | clones oh-my-zsh — only its plugin files are used — and the private [workspace](#the-private-half), which is skipped while there is no access to it |
@@ -64,13 +55,7 @@ What happens, in order:
 | `[bootstrap.settings.macos]` | the preferences that were changed on this machine by hand: Dock on the left and hidden, tap to click, dragging with three fingers, Caps Lock as Control, the U.S. and Russian layouts, every text substitution off, screenshots into `~/Downloads/Screenshots`. Only these — anything still at the macOS default is deliberately not declared. Dock is restarted right away; the trackpad, Caps Lock and the layouts may need a new login |
 | `mise install` | the whole toolset. The longest part |
 
-If mise is already on the machine, steps 2–3 collapse into a single command:
-
-```sh
-mise bootstrap --from https://github.com/mokevnin/dotfiles.git --from-dir ~/dotfiles --config-dir home/.config/mise --yes
-```
-
-### 4. A new shell
+### 3. A new shell
 
 ```sh
 exec zsh
@@ -103,7 +88,8 @@ whatever is still missing.
 ## Commands
 
 ```sh
-make install                 # the only thing make is for: brew, then mise, then bootstrap
+make install                 # install mise, then bootstrap
+make setup                   # the accounts, see "What is left to do by hand"
 
 mise bootstrap --yes         # apply the config
 mise bootstrap --update --yes  # git pull --ff-only this checkout, then apply
@@ -121,9 +107,8 @@ mise -C home/.config/nvim run lint        # just the neovim config: stylua
 mise doctor project          # check the logins, keys and tokens done by hand
 ```
 
-The Makefile exists for exactly two things: installing Homebrew and installing
-mise — the only pieces that cannot install themselves. Everything else
-is a mise command.
+The Makefile installs mise, the only piece that cannot install itself, and logs in to
+the accounts. Everything else is a mise command.
 
 Task output uses the `prefix` style and is saved for `mise tasks log <task>`.
 Each task keeps its most recent output (up to 4 MiB, with secrets redacted by
@@ -180,11 +165,11 @@ at startup or after an upgrade.
 | `mise.toml` section | What it describes |
 |---|---|
 | `[tools]` | Languages and CLI utilities. Backends: registry, `npm:`, `gem:`, `pipx:`, `github:`, `http:` |
-| `[bootstrap.packages]` | System packages and GUI apps. `brew:`/`brew-cask:` are installed by mise through Homebrew itself |
+| `[bootstrap.packages]` | System packages and GUI apps. `brew:`/`brew-cask:` are installed by mise itself and upgraded by Homebrew |
 | `[bootstrap.repos]` | The oh-my-zsh clone, for its plugin files, and the private `workspace` |
 | `[dotfiles]` | Symlinks from `$HOME` to the files under `home/`, and the single `source` line in `.zshrc` |
 | `[bootstrap.user]` | Login shell |
-| `[bootstrap.hooks.pre-packages]` | Installs Homebrew on macOS before the `brew:` packages |
+| `[bootstrap.hooks.pre-packages]` | Installs Homebrew, which upgrades the `brew:` packages later |
 | `[doctor.checks.*]` | Probes for the accounts the repo cannot install — run by `mise doctor project` |
 | `[tasks.upgrade]` | Updates mise and both halves of the machine — `mise upgrade` for `[tools]`, `brew upgrade` for everything Homebrew owns |
 | `[tasks.lint]` in `.mise.toml` | `arbitre`, the neovim lint, `taplo`, `typos` and `betterleaks`, run in parallel — the same task locally and in CI. Project-level on purpose: a task in this file would be global |
@@ -221,7 +206,7 @@ projects to clone. It is an ordinary mise config, and
 part of the global one. While the clone is not there the link leads nowhere and
 mise passes over it.
 
-On a new machine `make install` therefore goes without it. `make setup` comes next: it
+On a new machine the install therefore goes without it. `make setup` comes next: it
 logs in to GitHub in the browser, clones `workspace`, then the projects it lists,
 and links the `fnox` config that lives there, with the secrets encrypted in it. The
 machine makes its own keys for them, and one that already has access lets it in. A project it has no access
